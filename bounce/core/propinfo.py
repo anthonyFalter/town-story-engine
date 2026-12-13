@@ -71,6 +71,32 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # candy shop (2026-12-11)
+    "candy_red":         dict(size=(0.55, 0.25, 1.5), hand=True, grip=(0.0, 0.15, -1.55)),
+    "candy_yellow":      dict(size=(0.75, 0.55, 1.15), hand=True),
+    "jawbreaker_purple": dict(size=(0.95, 0.95, 0.95), hand=True),
+    "silver_coin":       dict(size=(0.7, 0.7, 0.12), hand=True),
+    "candy_jar":         dict(size=(1.45, 1.45, 2.55)),
+    "mystery_jar":       dict(size=(1.8, 1.8, 2.6)),
+    # zero card story (2026-12-11)
+    "card_flame":        dict(size=(1.45, 0.2, 2.0)),
+    "card_speed":        dict(size=(1.45, 0.2, 2.0)),
+    "card_lightning":    dict(size=(1.45, 0.2, 2.0)),
+    "card_zero_gray":    dict(size=(1.45, 0.2, 2.0)),
+    "card_zero_gold":    dict(size=(1.45, 0.2, 2.0)),
+    "card_zero_giant":   dict(size=(4.0, 0.5, 5.6)),
+    "card_zero_red":     dict(size=(4.0, 0.5, 5.6)),
+    "boulder":           dict(size=(5.2, 5.2, 4.8)),
+    "town_gate_leaf":    dict(size=(7.5, 1.2, 8.5)),
+    "frozen_dust":       dict(size=(18.0, 12.0, 7.5)),
+    "giant_grab_hand":   dict(size=(0.6, 0.6, 0.6)),
+    "flame_burst":       dict(size=(1.0, 1.0, 1.2), hand=True),
+    "vfx_fire_pillar":   dict(size=(0.6, 0.6, 0.6)),
+    "vfx_speed_trail":   dict(size=(0.6, 0.6, 0.6)),
+    "vfx_lightning_strike": dict(size=(0.6, 0.6, 0.6)),
+    "vfx_teleport_smoke": dict(size=(0.6, 0.6, 0.6)),
+    "vfx_impact_dust":   dict(size=(0.6, 0.6, 0.6)),
+    "fog_bank":          dict(size=(14.0, 6.0, 4.0)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
@@ -80,6 +106,7 @@ SURFACES = {
     "bedroom": {"desk": (8.7, -0.5, 11.6, 5.3, 3.15), "bed": (-11.4, -8.0, -5.4, 2.0, 2.5)},
     "cafeteria": {"caf_table_l": (-26.0, 3.8, -17.0, 6.2, 3.1), "caf_table_r": (17.0, 3.8, 26.0, 6.2, 3.1)},
     "map_room": {"desk": (-4.0, -4.4, 4.0, -1.6, 3.1)},
+    "candy_shop": {"counter": (-9.0, -7.2, 9.0, -4.8, 2.6), "pedestal": (2.5, -10.8, 5.5, -8.8, 3.2)},
 }
 
 

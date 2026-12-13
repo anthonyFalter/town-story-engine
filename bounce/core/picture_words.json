@@ -411,7 +411,9 @@
    ],
    "need": [
     "set:school_front",
-    "set:driveway"
+    "set:driveway",
+    "set:candy_street",
+    "set:candy_wall"
    ]
   },
   {
@@ -923,7 +925,9 @@
    ],
    "need": [
     "set:maze_gate",
-    "prop:maze_door"
+    "set:horror_town",
+    "prop:maze_door",
+    "prop:town_gate_leaf"
    ]
   },
   {
@@ -942,10 +946,12 @@
    ],
    "need": [
     "set:maze_gate",
+    "set:horror_town",
     "set:maze_hall",
     "set:maze_deadend",
     "set:maze_exit",
     "set:maze_aerial",
+    "set:candy_wall",
     "prop:maze_slab"
    ]
   },

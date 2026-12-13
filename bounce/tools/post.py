@@ -44,6 +44,10 @@ STYLES = {
 WORD_FONTS = [(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), (700, 100))] + TITLE_FONTS
 STYLES["word"] = dict(fonts=WORD_FONTS, cap=34.0 / 540, base=0.61, pitch=56 / 960, stroke=5.0 / 540, track=0.0,
                       wrap=0.9, color=(255, 255, 255), pop=True)
+STYLES["word_gold"] = dict(STYLES["word"], cap=38.0 / 540, color=(250, 204, 21))
+STYLES["word_red"] = dict(STYLES["word"], cap=38.0 / 540, color=(239, 68, 68))
+STYLES["banner_gold"] = dict(fonts=WORD_FONTS, cap=28.0 / 540, base=0.28, pitch=44 / 960, stroke=4.5 / 540,
+                             track=0.02, wrap=0.88, color=(250, 204, 21), pop=True)
 _font_cache = {}
 
 
@@ -179,20 +183,42 @@ def _flash_alpha(effects, t):
     return (a if a >= 0.02 else 0.0), col
 
 
+_vig_cache = {}
+
+
+def _vignette_mask(size, strength=0.38):
+    key = (size, strength)
+    if key not in _vig_cache:
+        W, H = size
+        yy, xx = np.mgrid[0:H, 0:W]
+        nx = (xx / (W - 1) - 0.5) * 2.0
+        ny = (yy / (H - 1) - 0.5) * 2.0
+        r = np.clip((nx * nx * 0.85 + ny * ny) ** 0.5 - 0.48, 0.0, 1.0) / 0.52
+        alpha = np.clip((r ** 1.7) * strength * 255.0, 0, 255).astype(np.uint8)
+        ov = np.zeros((H, W, 4), np.uint8)
+        ov[:, :, 3] = alpha
+        _vig_cache[key] = Image.fromarray(ov, "RGBA")
+    return _vig_cache[key]
+
+
 def captions(fdir, data):
-    """Burn flash effects and captions into the rendered frames (in place)."""
+    """Burn horror vignette, flash effects, and captions into the rendered frames (in place)."""
     caps = data.get("captions") or []
     flashes = [e for e in (data.get("effects") or []) if e.get("kind") == "flash"]
-    if not caps and not flashes:
+    vig = data.get("vignette")
+    if not caps and not flashes and not vig:
         return
     fps = data["fps"]
     for f in sorted(glob.glob(os.path.join(fdir, "*.png"))):
         t = (int(os.path.basename(f)[:-4]) - 1) / fps
         live = [c for c in caps if c[0] <= t + 1e-6 < c[1]]
         fa, fcol = _flash_alpha(flashes, t)
-        if not live and fa <= 0:
+        do_vig = bool(vig and vig[0] <= t <= vig[1])
+        if not live and fa <= 0 and not do_vig:
             continue
         img = Image.open(f).convert("RGBA")
+        if do_vig:
+            img.alpha_composite(_vignette_mask(img.size))
         if fa > 0:
             img = Image.blend(img, Image.new("RGBA", img.size, fcol + (255,)), min(1.0, fa))
         if live:

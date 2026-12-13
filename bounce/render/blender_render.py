@@ -57,7 +57,11 @@ LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
+scene.render.engine = (
+    "BLENDER_EEVEE_NEXT"
+    if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
+    else "BLENDER_EEVEE"
+)
 scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.fps = data["fps"]
@@ -420,11 +424,17 @@ def face_image(fname):
 def build_compositor(lk):
     """Exposure -> bloom (glare) -> to sRGB -> saturation, contrast, lift -> back to linear.
     Grading in display space matches Roblox ColorCorrection (contrast pivots on mid grey)."""
-    ng = bpy.data.node_groups.new("bounce_comp", "CompositorNodeTree")
-    try:
-        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    except Exception:
-        pass
+    b5 = hasattr(scene, "compositing_node_group")
+    if b5:
+        ng = bpy.data.node_groups.new("bounce_comp", "CompositorNodeTree")
+        try:
+            ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        except Exception:
+            pass
+    else:
+        scene.use_nodes = True
+        ng = scene.node_tree
+        ng.nodes.clear()
     N, L = ng.nodes, ng.links.new
     rl = N.new("CompositorNodeRLayers")
     cur = rl.outputs["Image"]
@@ -435,15 +445,25 @@ def build_compositor(lk):
         cur = ex.outputs["Image"]
     if lk.get("bloom"):
         g = N.new("CompositorNodeGlare")
-        g.inputs["Type"].default_value = "Bloom"
-        try:
-            g.inputs["Quality"].default_value = "High" if final else "Medium"
-        except Exception:
-            pass
-        g.inputs["Threshold"].default_value = lk.get("bloom_threshold", 0.9)
-        g.inputs["Smoothness"].default_value = 0.25
-        g.inputs["Strength"].default_value = lk["bloom"]
-        g.inputs["Size"].default_value = lk.get("bloom_size", 0.55)
+        if "Type" in g.inputs:
+            g.inputs["Type"].default_value = "Bloom"
+            try:
+                g.inputs["Quality"].default_value = "High" if final else "Medium"
+            except Exception:
+                pass
+            g.inputs["Threshold"].default_value = lk.get("bloom_threshold", 0.9)
+            g.inputs["Smoothness"].default_value = 0.25
+            g.inputs["Strength"].default_value = lk["bloom"]
+            g.inputs["Size"].default_value = lk.get("bloom_size", 0.55)
+        else:
+            g.glare_type = "BLOOM"
+            try:
+                g.quality = "HIGH" if final else "MEDIUM"
+            except Exception:
+                pass
+            g.threshold = lk.get("bloom_threshold", 0.9)
+            g.size = max(1, min(9, round(lk.get("bloom_size", 0.55) * 9)))
+            g.mix = -1.0 + min(1.0, max(0.0, lk["bloom"]))
         L(cur, g.inputs["Image"])
         cur = g.outputs["Image"]
     to = N.new("CompositorNodeConvertColorSpace")
@@ -462,19 +482,31 @@ def build_compositor(lk):
         cur = bc.outputs["Image"]
     lift = lk.get("lift") or (0, 0, 0)
     if any(abs(v) > 1e-4 for v in lift):
-        mx = N.new("ShaderNodeMix")
-        mx.data_type = "RGBA"
-        mx.blend_type = "ADD"
-        mx.inputs[0].default_value = 1.0
-        L(cur, mx.inputs[6])
-        mx.inputs[7].default_value = (lift[0], lift[1], lift[2], 1.0)
-        cur = mx.outputs[2]
+        if b5:
+            mx = N.new("ShaderNodeMix")
+            mx.data_type = "RGBA"
+            mx.blend_type = "ADD"
+            mx.inputs[0].default_value = 1.0
+            L(cur, mx.inputs[6])
+            mx.inputs[7].default_value = (lift[0], lift[1], lift[2], 1.0)
+            cur = mx.outputs[2]
+        else:
+            mx = N.new("CompositorNodeMixRGB")
+            mx.blend_type = "ADD"
+            mx.inputs[0].default_value = 1.0
+            L(cur, mx.inputs[1])
+            mx.inputs[2].default_value = (lift[0], lift[1], lift[2], 1.0)
+            cur = mx.outputs[0]
     back = N.new("CompositorNodeConvertColorSpace")
     back.from_color_space, back.to_color_space = "sRGB", "Linear Rec.709"
     L(cur, back.inputs["Image"])
-    out = N.new("NodeGroupOutput")
-    L(back.outputs["Image"], out.inputs[0])
-    scene.compositing_node_group = ng
+    if b5:
+        out = N.new("NodeGroupOutput")
+        L(back.outputs["Image"], out.inputs[0])
+        scene.compositing_node_group = ng
+    else:
+        out = N.new("CompositorNodeComposite")
+        L(back.outputs["Image"], out.inputs["Image"])
     try:
         scene.render.use_compositing = True
     except Exception:
@@ -522,13 +554,38 @@ cam.data.dof.use_dof = use_dof
 if DOF > 0:
     cam.data.dof.aperture_fstop = DOF
 
+# ------------------------------------------------------------------ camera raycast anti-clipping guardrail
+def _anti_clip_cam(pos, target, depsgraph):
+    """Cast a ray from subject target toward camera; pull forward if static geometry blocks the lens."""
+    p = Vector(pos)
+    t = Vector(target)
+    vec = p - t
+    dist = vec.length
+    if dist < 2.0:
+        return pos
+    d = vec / dist
+    origin = t + d * 1.25          # start just outside the subject's own head/body
+    hit, loc, norm, _idx, obj, _mat = scene.ray_cast(depsgraph, origin, d, distance=dist - 1.25)
+    if hit and obj is not None:
+        nm = obj.name.lower()
+        # Only pull forward for static environment walls/buildings/pillars/gates (never actors/cards/dust)
+        if any(nm.startswith(pref) for pref in ("ht_", "mg_", "set_", "wall", "prop_town_gate", "prop_maze_door")):
+            pulled = loc + norm * 0.65
+            if (pulled - t).length >= 1.8:
+                return tuple(pulled)
+    return pos
+
+
 # ------------------------------------------------------------------ keyframes (one per frame for everything)
+bpy.context.view_layer.update()
+_cam_deps = bpy.context.evaluated_depsgraph_get()
 dof_log = []
 for i, fr in enumerate(frames):
     f = i + 1
     c = fr["cam"]
-    cam.location = c["pos"]
-    cam.rotation_quaternion = cam_quat(c["pos"], c["target"], c["roll"])
+    safe_pos = _anti_clip_cam(c["pos"], c["target"], _cam_deps)
+    cam.location = safe_pos
+    cam.rotation_quaternion = cam_quat(safe_pos, c["target"], c["roll"])
     cam.data.angle = math.radians(c["fov"])
     cam.data.shift_x, cam.data.shift_y = c["sx"], c["sy"]
     cam.keyframe_insert("location", frame=f)

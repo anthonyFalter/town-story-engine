@@ -44,15 +44,22 @@ python new_character.py ...                          make a character (see CHARA
 
 ## Rules for every video (the house style)
 
-Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The main ones:
+Full rules: **bounce/STORY_PIPELINE.md** and **my-notes/what-works.md**. Read both before staging a video. The main ones:
 
 - **Hook:** the rule is visible and something big moves in the first second.
-- **Places:** every line plays in the place it names; backgrounds have extras (`life`); no shot over 3 s.
+- **Places:** every line plays in the place it names; backgrounds have extras (`life`); no shot over 2.5-3 s.
 - **The picture shows what the line says:** every object, place and action a line names is on screen. `check`
   enforces it.
+- **Emotions & faces:** every character's face must match the line's emotion using only valid PNGs in
+  `assets/generated/faces/` (e.g., `sad`, `teary`, `sob`, `sleep`, `terror`, `scream`, `evil`, `smug` — never invent names).
+- **Horror / supernatural scripts:** use the Horror kit (`horror_town`, `city_aerial_fog`, `shadow_giant`, dynamic VFX,
+  `dark_fog`/`mono_fog`/`twilight_fog`, `vignette`, `flashes`, and `ots`/`dutch`/`crash`/`whip`/`shake` camera modifiers;
+  see `bounce/STORY_PIPELINE.md` and `examples/horror_zero_card/plan.json`).
+- **Music:** `settings.json` has `"music_db": 120` by default (clean voiceover + SFX with zero music bed, because the
+  user overlays their own music in post-production).
 - **No overlaps, no back-of-head shots, nothing blocked or tiny.** `check` reports all of it.
 - If the user gives their own script, use it word for word unless they ask for changes.
-- You cannot hear the audio. Say so, and ask the user to listen to the voice and music.
+- You cannot hear the audio. Say so, and ask the user to listen to the voice and SFX.
 
 ## Map
 

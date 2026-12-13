@@ -189,7 +189,10 @@ def cmd_check(a):
 
 def _render(a, extra):
     d = clip_dir(a.name)
-    subprocess.run([sys.executable, os.path.join(B, "tools", "story_render.py"), d] + extra, check=True)
+    args = list(extra)
+    if getattr(a, "music_db", None) is not None and "--music-db" not in args:
+        args += ["--music-db", str(a.music_db)]
+    subprocess.run([sys.executable, os.path.join(B, "tools", "story_render.py"), d] + args, check=True)
 
 
 def cmd_demo(a):
@@ -237,15 +240,19 @@ def main():
     ap.add_argument("--text")
     ap.add_argument("--target", type=float, default=89.0)
     ap.add_argument("--jobs", default=None)
+    ap.add_argument("--music-db", default=None, help="music attenuation dB (>=100 mutes music completely; default from settings.json)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
     a = ap.parse_args()
     if a.cmd == "cast":
         return cmd_cast()
+    sys.path.insert(0, ROOT)
+    import settings
+    cfg = settings.load()
     if a.jobs is None:
-        sys.path.insert(0, ROOT)
-        import settings
-        a.jobs = str(settings.load().get("render_jobs", 3))
+        a.jobs = str(cfg.get("render_jobs", 3))
+    if a.music_db is None and "music_db" in cfg:
+        a.music_db = str(cfg["music_db"])
     if a.cmd == "demo":
         return cmd_demo(a)
     if not a.name:

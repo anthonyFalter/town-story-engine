@@ -109,13 +109,25 @@ if os.path.exists(cp):                         # show the spoken language
     c = json.load(open(cp, encoding="utf8"))
     words, times = c["words"], c["times"]
 caps = []
+plan_path = os.path.join(clip, "plan.json")
+plan_cfg = json.load(open(plan_path, encoding="utf8")) if os.path.exists(plan_path) else {}
+hi_gold = {w.lower() for w in plan_cfg.get("highlights", {}).get("gold", [])}
+hi_red = {w.lower() for w in plan_cfg.get("highlights", {}).get("red", [])}
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
     text = w.strip('".,!?;:¿¡').lower()
     if text:
-        caps.append([t0, t1, text, "word"])
-data = dict(fps=FPS, captions=caps, effects=[])
+        if text in hi_red:
+            caps.append([t0, t1, text.upper(), "word_red"])
+        elif text in hi_gold:
+            caps.append([t0, t1, text.upper(), "word_gold"])
+        else:
+            caps.append([t0, t1, text, "word"])
+for bn in plan_cfg.get("banners", []):
+    caps.append([bn["t0"], bn["t1"], bn["text"], bn.get("style", "banner_gold")])
+flashes = [dict(kind="flash", **fl) for fl in plan_cfg.get("flashes", [])]
+data = dict(fps=FPS, captions=caps, effects=flashes, vignette=plan_cfg.get("vignette"))
 post.captions(fdir, data)
 
 # ------------------------------------------------------------------ 4. audio + encode

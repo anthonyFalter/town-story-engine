@@ -36,9 +36,10 @@ characters, or should I?"). Need someone who doesn't exist (a coach, a robot kid
 ## 3. Stage it: write plan.json
 
 Before the first video in a session, read:
-1. `bounce/STORY_PIPELINE.md` (all rules: hooks, sets, props, verbs, checks): the whole file.
-2. The docstring at the top of `bounce/tools/plan_story.py` (the plan.json format and every verb).
-3. `examples/demo/plan.json` (a small working example).
+1. `my-notes/what-works.md` (the creator's preferences: no music bed by default, valid faces, horror framing & polish).
+2. `bounce/STORY_PIPELINE.md` (all rules: hooks, sets, Horror kit, props, verbs, checks): the whole file.
+3. The docstring at the top of `bounce/tools/plan_story.py` (the plan.json format and every verb).
+4. `examples/demo/plan.json` (or `examples/horror_zero_card/plan.json` for horror/thriller Shorts).
 
 Then fill in every beat:
 - `"cast"`: role -> character name (`{"leo": "red", "mia": "mia"}`).

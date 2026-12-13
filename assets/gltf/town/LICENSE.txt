@@ -1,0 +1,4 @@
+Town & Horror Environment 3D Models (assets/gltf/town/*.glb)
+Source: Kenney.nl (City Kit Suburban, City Kit Roads, Graveyard Kit, Nature Kit) via github.com/shorepine/kenney
+License: Creative Commons Zero (CC0 1.0 Universal / Public Domain)
+Terms: Free for personal and commercial use, modification, and redistribution without attribution required.

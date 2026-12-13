@@ -1,0 +1,10 @@
+{
+  "use": "bird's-eye city skyline with a massive fog wall and 18 colossal shadow giants looming on the twilight horizon (look: twilight_fog)",
+  "look": "twilight_fog",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-30, -30, 30, 30],
+  "regions": [[[-240, -240, 240, 240], "concrete"]],
+  "lanes": [],
+  "spots": []
+}

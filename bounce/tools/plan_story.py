@@ -824,6 +824,8 @@ def build_beat(plan, i):
                 lp["vis"] = [[0.0, sh <= 0.0]] + ([[sh, True]] if sh > 0 else [])
                 if pr.get("hide") is not None:
                     lp["vis"].append([at(pr["hide"]), False])
+            if pr.get("fade_in"):
+                lp["fade_in"] = [at(pr["fade_in"][0]), at(pr["fade_in"][1])]
             S.props.append(lp)
             continue
         # simple boxes: {"pos": [x, y, z_bottom], "size": [...], "color"}
@@ -877,19 +879,36 @@ def build_beat(plan, i):
             others = [x for x in actors.values() if x not in subj_list]
             c = None
             base_az = sh.get("az", 0)
-            for daz in (0, 45, -45, 90, -90, 135, -135):      # auto-rotate until no cast member blocks the lens
-                c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
-                           az=base_az + daz, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
-                           follow=sh.get("follow", False), pose_t=at(sh["pose_at"]) if "pose_at" in sh else None,
-                           world_az=sh.get("world_az", False))
-                if not others or not _blocked(S, t, others):
-                    break
-                S.cuts.pop()
-                c = None
-            if c is None:
-                c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
+            if "ots" in sh and sh["ots"] in actors:
+                c = C.ots(S, t, subj, over=actors[sh["ots"]], side=sh.get("side", "right"),
+                          size=sh.get("ots_size", 0.32), fov=sh.get("fov", 55.0),
+                          move=sh.get("move", "push"), amount=sh.get("amount", 0.2))
+            elif sh.get("whip"):
+                c = C.whip(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
                            az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
                            follow=sh.get("follow", False), world_az=sh.get("world_az", False))
+            else:
+                for daz in (0, 45, -45, 90, -90, 135, -135):      # auto-rotate until no cast member blocks the lens
+                    c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
+                               az=base_az + daz, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
+                               follow=sh.get("follow", False), pose_t=at(sh["pose_at"]) if "pose_at" in sh else None,
+                               world_az=sh.get("world_az", False))
+                    if not others or not _blocked(S, t, others):
+                        break
+                    S.cuts.pop()
+                    c = None
+                if c is None:
+                    c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
+                               az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
+                               follow=sh.get("follow", False), world_az=sh.get("world_az", False))
+            if "dutch" in sh:
+                C.dutch(c, t, deg=float(sh["dutch"]), snap=True)
+            if "crash" in sh:
+                ct = t + 0.05 if sh["crash"] is True else at(sh["crash"])
+                C.crash(c, ct, amount=sh.get("crash_amount", 0.95))
+            if "shake" in sh:
+                st0, st1 = sh["shake"]
+                C.shake(c, at(st0), at(st1))
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:

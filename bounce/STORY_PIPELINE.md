@@ -367,6 +367,40 @@ walls with ivy, a real random grid maze, lanterns, moon fills, houses, the tiny 
 - **Cast**: `gary` (long grey beard) and `pizza_guy` (red cap, beard).
 - **Test**: `python bounce/run.py bounce/scenes/gktest.py ...` renders the Gatekeeper.
 
+### Horror kit: horror sets, shadow giant, dynamic VFX, cinematography & polish (2026-12-13)
+
+Built and refined for *"In This Town: The Day the Fog Came"* (`bounce/clips/horror_zero_card/`). Use this kit for horror, supernatural, monster, or thriller Shorts.
+
+- **Reusable CC0 3D Assets (`assets/gltf/`):**
+  - `assets/gltf/town/`: 20 CC0 Kenney `.glb` models (houses, trees, streetlamps, stone walls, iron fences, boulders) + colormaps (`suburban_colormap.png`, `roads_colormap.png`, `graveyard_colormap.png`).
+  - `assets/gltf/shadow_giant/`: CC0 Quaternius `zombie_colossus.glb` (sculpted gaunt horror humanoid) and `alien_colossus.glb`.
+  - Use `Kit.glb()` in `bounce/render/proplib.py` to load any `.glb` cleanly with auto-scaling and material fixes.
+- **Horror Sets (saved in `bounce/render/setlib/`):**
+  - `horror_town`: Barricaded horror town street with CC0 houses, sidewalks, trees, practical warm streetlamps (PointLights), stone perimeter walls & iron fences, and a dark mountain ridge backdrop.
+  - `city_aerial_fog`: Bird's-eye city skyline (180+ lit buildings), seamless crimson-purple-black apocalyptic sky gradient, drifting mist, and 16 posed, front-facing marching colossal silhouettes with centered glowing white eyes.
+- **Horror Looks (`LOOKS` in `bounce/render/sets.py`):**
+  - `dark_fog`: deep midnight blue-black horror atmosphere with low-key moonlight and fog.
+  - `twilight_fog`: ominous dusk-crimson twilight before nightfall.
+  - `mono_fog`: stark monochrome/desaturated look for time-freeze or dread beats.
+- **Shadow Giant (`bounce/render/creatures.py`):**
+  - Creature style `shadow_giant[:smile][:frozen]` in a beat's `turkeys` (e.g., `scale: 3.4`).
+  - Uses `zombie_colossus.glb` oriented front-facing (`+Y`), bumpy ashen corpse-gray horror skin, front moonlight key + back rim lights, smooth vertical breathing heave, and `Head`-bone-locked glowing wide eyes + razor-toothed horror grin (`:smile`) so the face never detaches during animation.
+  - Use `:frozen` during time-stop beats so the giant locks into a statue pose.
+  - Always frame tall monster reveals **bust-up** (chest/shoulders + glowing face + card directly above head).
+- **Horror Props & Dynamic Animated VFX (`bounce/render/proplib.py` + `sets.py`):**
+  - Power cards: `card_flame`, `card_speed`, `card_lightning`, `card_zero_gray`, `card_zero_gold`, `card_zero_giant`, `card_zero_red`. Any prop supports `"fade_in": [t0, t1]` for smooth Alpha + Emission fade-in.
+  - Dynamic per-frame animated VFX: `vfx_fire_pillar`, `vfx_speed_trail`, `vfx_lightning_strike`, `vfx_teleport_smoke`, `vfx_impact_dust`, plus translucent drifting `fog_bank` layers.
+  - Scene props: `boulder` (CC0 rock with moonlight PointLight), `town_gate_leaf`, `frozen_dust`, `giant_grab_hand` (5-clawed reaching hand). Use 5-tuple prop paths `[t, x, y, yaw, z]` for falling boulders and reaching hands, keeping clear vertical headroom above the character's head/card so nothing clips.
+- **Cinematography & Anti-Clipping (`plan_story.py`, `blender_render.py`):**
+  - Shot modifiers supported in `plan.json`: `ots` (over-the-shoulder), `whip` (whip-pan), `dutch` (Dutch tilt), `crash` (crash zoom), `shake` (camera tremor). Keep cuts `<= 2.5s`.
+  - `_anti_clip_cam()` automatically raycasts from the target to the camera in Blender to prevent the camera from clipping inside walls or static geometry.
+- **Post-Processing Polish & Music Control (`post.py`, `story_render.py`, `mix.py`):**
+  - Top-level `plan.json` keys: `"vignette"` (radial horror edge darkening), `"flashes"` (white/crimson impact flashes at exact timestamps), `"highlights": {"gold": [...], "red": [...]}`, and `"banners"` (`banner_gold` text overlays).
+  - Setting `"music_db": 120` in `settings.json` (or `--music-db 120`) mutes the music bed to true digital zero (`-180.0 dB`) while keeping clean voiceover + SFX for post-production music overlay.
+- **Strict Valid Faces Rule (`assets/generated/faces/`):**
+  - Never invent face names (invalid names silently fall back to happy!). Only use:
+    `angry`, `blank`, `blushing`, `cry`, `dizzy`, `evil`, `furious`, `grin`, `happy`, `joy`, `love`, `neutral`, `pain`, `sad`, `scream`, `shock`, `sleep`, `smug`, `sob`, `sus`, `swirl_glasses`, `talk`, `teary`, `terror`, `violet_eyes`, `worried`.
+
 ## 4. Render
 
 ```

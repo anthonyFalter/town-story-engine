@@ -1,0 +1,13 @@
+{
+  "use": "reusable 'In This Town' horror street: suburban houses, practical streetlamps, barricaded town gate, outer foggy road, and mountain ridge backdrop (looks: day, dark_fog, mono_fog)",
+  "look": "dark_fog",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-16, -42, 16, 18],
+  "regions": [
+    [[-12, -120, 12, 120], "concrete"],
+    [[-24, -14, 24, 22], "concrete"]
+  ],
+  "lanes": [[-16, 10, 16, 10], [-16, 16, 16, 16]],
+  "spots": [[-10, 6, 195], [10, 7, 165], [-11, 14, 210], [11, 14, 150]]
+}

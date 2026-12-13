@@ -1,0 +1,367 @@
+{
+  "cast": {
+    "maya": "mia",
+    "leo": "red",
+    "kai": "kai",
+    "zoe": "zoe",
+    "jax": "jax",
+    "ben": "ben",
+    "nora": "nora"
+  },
+  "highlights": {
+    "gold": ["zero", "awakened", "five", "seconds", "fire", "speed", "lightning", "time"],
+    "red": ["black", "pitch-black", "fog", "giant", "shadows", "useless", "locked", "same", "card", "smiling", "stop"]
+  },
+  "banners": [
+    {"t0": 46.8, "t1": 50.8, "text": "0 = ZERO SECONDS", "style": "banner_gold"}
+  ],
+  "vignette": [2.31, 64.78],
+  "flashes": [
+    {"t": 8.41, "color": "#fef08a", "peak": 0.85, "half": 4.0},
+    {"t": 19.50, "color": "#fef9c3", "peak": 0.65, "half": 3.0},
+    {"t": 44.24, "color": "#ffffff", "peak": 0.90, "half": 4.0},
+    {"t": 55.50, "color": "#ffffff", "peak": 0.75, "half": 3.0},
+    {"t": 57.20, "color": "#dc2626", "peak": 0.30, "half": 4.0},
+    {"t": 62.60, "color": "#dc2626", "peak": 0.35, "half": 5.0}
+  ],
+  "beats": [
+    {
+      "text": "In this town, life was completely normal",
+      "set": "horror_town",
+      "look": "day",
+      "place": {
+        "maya": [-7, 4, -90],
+        "leo": [5, 4, 0],
+        "kai": [-3, 10, 0]
+      },
+      "do": [
+        {"who": "maya", "do": "run", "to": [0, 4], "at": 0},
+        {"who": "maya", "do": "turn", "yaw": 0, "at": "w3"},
+        {"who": "leo", "do": "wave", "at": "w1"},
+        {"who": "kai", "do": "walk", "to": [3, 10], "at": "w2"}
+      ],
+      "shots": [
+        {"at": 0, "on": "maya", "size": "medium", "height": "chest", "az": 25, "follow": true},
+        {"at": "w4", "on": ["maya", "leo"], "size": "wide", "height": "chest", "az": 0}
+      ],
+      "life": [2, 1],
+      "sfx": [["sparkle", 0, 0.35]]
+    },
+    {
+      "text": "until the day a pitch-black fog trapped us inside, and giant shadows started marching out of the mist.",
+      "set": "city_aerial_fog",
+      "look": "twilight_fog",
+      "place": {
+        "maya": [0, 90, 0]
+      },
+      "frames": [
+        {"name": "city_horizon", "pos": [0, -160, 74], "size": [155, 45, 95]},
+        {"name": "giants_close", "pos": [-15, -215, 82], "size": [110, 40, 82]}
+      ],
+      "do": [
+        {"who": "maya", "do": "hide", "at": 0}
+      ],
+      "shots": [
+        {"at": 0, "on": "prop:city_horizon", "size": "wide", "height": "chest", "az": 0, "move": "push", "amount": 0.28},
+        {"at": "w7", "on": "prop:giants_close", "size": "wide", "height": "chest", "az": 8, "dutch": 6, "move": "push", "amount": 0.35},
+        {"at": "w13", "on": "prop:city_horizon", "size": "wide", "height": "chest", "az": -10, "move": "push", "amount": 0.25}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", 0, 1.0], ["rise", "w7", 0.9]]
+    },
+    {
+      "text": "Seconds after the fog hit, glowing cards suddenly appeared above everyone's heads. Nobody knew why, only that the cards gave us powers to fight back.",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "leo": [-5, 2, 0],
+        "kai": [0, 1, 0],
+        "zoe": [5, 2, 0],
+        "maya": [-10, 4, 0]
+      },
+      "props": [
+        {"prop": "card_flame", "name": "card", "pos": [-5, 2, 6.3], "yaw": 0},
+        {"prop": "card_speed", "pos": [0, 1, 6.3], "yaw": 0},
+        {"prop": "card_lightning", "pos": [5, 2, 6.3], "yaw": 0},
+        {"prop": "fog_bank", "pos": [0, -32, 0], "yaw": 0}
+      ],
+      "do": [
+        {"who": "leo", "do": "shock", "at": 0},
+        {"who": "kai", "do": "shock", "at": "w4"},
+        {"who": "zoe", "do": "wave", "at": "w8"},
+        {"who": "leo", "do": "face", "face": "smug", "at": "w16"}
+      ],
+      "shots": [
+        {"at": 0, "on": "leo", "size": "medium", "height": "chest", "az": 18, "punch": "w4"},
+        {"at": "w6", "on": ["leo", "kai", "zoe"], "size": "wide", "height": "chest", "az": 0},
+        {"at": "w12", "on": "zoe", "size": "medium", "height": "chest", "az": -20, "dutch": -10, "whip": true},
+        {"at": "w18", "on": "leo", "size": "close", "height": "chest", "az": 14, "crash": true}
+      ],
+      "life": [2, 1],
+      "sfx": [["sparkle", "w4", 0.85]],
+      "not_shown": {"gave": "the glowing cards float above their heads granting powers"}
+    },
+    {
+      "text": "Fire. Super speed. Lightning.",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "leo": [-6, 1, 0],
+        "kai": [-9, -5, -90],
+        "zoe": [6, 1, 0]
+      },
+      "props": [
+        {"prop": "card_flame", "pos": [-6, 1, 6.4], "yaw": 0},
+        {"prop": "vfx_fire_pillar", "pos": [-6, 1, 0.0], "yaw": 0},
+        {"prop": "card_speed", "pos": [4, -5, 6.4], "yaw": 0},
+        {"prop": "vfx_speed_trail", "pos": [-6, -5, 0.0], "yaw": 0, "path": [[0, -6, -5, 0], ["w3", 9, -5, 0]]},
+        {"prop": "card_lightning", "pos": [6, 1, 6.4], "yaw": 0},
+        {"prop": "vfx_lightning_strike", "pos": [6, 1, 0.0], "yaw": 0}
+      ],
+      "do": [
+        {"who": "leo", "do": "face", "face": "grin", "at": 0},
+        {"who": "leo", "do": "hold", "item": "flame_burst", "at": 0, "until": "w3"},
+        {"who": "kai", "do": "face", "face": "smug", "at": "w1"},
+        {"who": "kai", "do": "run", "to": [9, -5], "at": "w1"},
+        {"who": "zoe", "do": "face", "face": "grin", "at": "w3"},
+        {"who": "zoe", "do": "jump", "at": "w3"}
+      ],
+      "shots": [
+        {"at": 0, "on": "leo", "size": "medium", "height": "ground", "az": 18, "punch": 0},
+        {"at": "w1", "on": "kai", "size": "wide", "height": "ground", "az": 0, "follow": true, "whip": true},
+        {"at": "w3", "on": "zoe", "size": "medium", "height": "ground", "az": -18, "dutch": 11, "kick": "w3"}
+      ],
+      "life": [1, 1],
+      "sfx": [["sparkle", 0, 0.9], ["whoosh", "w1", 0.9], ["sparkle", "w3", 0.95]]
+    },
+    {
+      "text": "Everyone awakened a power, except Maya. Her card just showed a giant zero.",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "maya": [0, 2, 0],
+        "jax": [-4.5, 3, -55],
+        "zoe": [4.5, 3, 55]
+      },
+      "props": [
+        {"prop": "card_zero_gray", "name": "card", "pos": [0, 2, 6.3], "yaw": 0},
+        {"prop": "card_flame", "pos": [-4.5, 3, 6.3], "yaw": 0},
+        {"prop": "card_lightning", "pos": [4.5, 3, 6.3], "yaw": 0}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "worried", "at": 0},
+        {"who": "maya", "do": "face", "face": "teary", "at": "w4"},
+        {"who": "maya", "do": "look", "turn": 15, "at": "w6"},
+        {"who": "jax", "do": "face", "face": "smug", "at": "w5"},
+        {"who": "jax", "do": "point", "xy": [0, 2], "at": "w7"},
+        {"who": "zoe", "do": "face", "face": "grin", "at": "w6"}
+      ],
+      "shots": [
+        {"at": 0, "on": "maya", "size": "medium", "height": "chest", "az": 18, "dutch": -9},
+        {"at": "w6", "on": "maya", "size": "close", "height": "chest", "az": -10, "crash": true}
+      ],
+      "life": [2, 1],
+      "sfx": [["thud", "w10", 0.6]]
+    },
+    {
+      "text": "Even in the middle of a crisis, the town laughed at her, called her useless, and locked her outside the gates so she wouldn't slow them down.",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "maya": [0, -11, 0],
+        "jax": [-6.5, -2, 0],
+        "ben": [-2.5, -1, 0],
+        "nora": [5.5, -2, 0]
+      },
+      "props": [
+        {"prop": "card_zero_gray", "pos": [0, -11, 6.3], "yaw": 0},
+        {"prop": "town_gate_leaf", "name": "gate", "pos": [-11.5, -18.0, 0], "yaw": 0, "path": [[0, -11.5, -18.0, 0], ["w16", -4.0, -18.0, 0]]},
+        {"prop": "town_gate_leaf", "pos": [11.5, -18.0, 0], "yaw": 0, "path": [[0, 11.5, -18.0, 0], ["w16", 4.0, -18.0, 0]]}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "sob", "at": 0},
+        {"who": "jax", "do": "face", "face": "evil", "at": "w4"},
+        {"who": "jax", "do": "point", "xy": [0, -11], "at": "w6"},
+        {"who": "ben", "do": "face", "face": "grin", "at": "w5"},
+        {"who": "nora", "do": "face", "face": "smug", "at": "w5"},
+        {"who": "nora", "do": "point", "xy": [0, -11], "at": "w8"},
+        {"who": "maya", "do": "backwards", "dist": 12.0, "dur": 1.6, "at": "w11"},
+        {"who": "maya", "do": "turn", "yaw": 180, "at": "w17"},
+        {"who": "maya", "do": "face", "face": "cry", "at": "w18"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["jax", "ben", "nora"], "size": "wide", "height": "chest", "az": 12},
+        {"at": "w6", "on": "maya", "size": "medium", "height": "chest", "az": 10, "dutch": 11},
+        {"at": "w13", "on": "prop:gate", "size": "wide", "height": "ground", "az": 15, "kick": "w16"},
+        {"at": "w19", "on": "maya", "size": "close", "height": "chest", "az": 18, "whip": true}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", "w16", 1.0]]
+    },
+    {
+      "text": "Left outside the walls, Maya thought she was done for when the first giant broke through the fog.",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "maya": [0, -26, 180]
+      },
+      "props": [
+        {"prop": "card_zero_gray", "pos": [0, -26, 6.3], "yaw": 180},
+        {"prop": "town_gate_leaf", "name": "wall", "pos": [-4.0, -18.0, 0], "yaw": 0},
+        {"prop": "town_gate_leaf", "pos": [4.0, -18.0, 0], "yaw": 0},
+        {"prop": "fog_bank", "name": "fog", "pos": [0, -45, 0], "yaw": 0}
+      ],
+      "frames": [
+        {"name": "first_giant", "pos": [0, -48, 19], "size": [10, 10, 14]}
+      ],
+      "turkeys": [
+        {"id": "g1", "style": "shadow_giant:reach", "at": [0, -56, 0], "scale": 3.8, "walk": [["w6", 0, -48]], "speed": 4.5}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "terror", "at": 0},
+        {"who": "maya", "do": "face", "face": "scream", "at": "w10"}
+      ],
+      "shots": [
+        {"at": 0, "on": "maya", "size": "medium", "height": "chest", "az": 18, "dutch": -10},
+        {"at": "w7", "on": ["prop:first_giant", "prop:fog"], "size": "wide", "height": "ground", "az": 8, "move": "push", "amount": 0.25},
+        {"at": "w13", "on": "maya", "size": "close", "height": "chest", "az": -15, "move": "push", "amount": 0.30}
+      ],
+      "life": [0, 0],
+      "sfx": [["rise", "w7", 0.85], ["thud", "w11", 0.9]]
+    },
+    {
+      "text": "As a massive boulder came crashing down on her, she closed her eyes and wished everything would just stop.",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "maya": [0, -26, 180]
+      },
+      "props": [
+        {"prop": "card_zero_gray", "pos": [0, -26, 6.3], "yaw": 180},
+        {"prop": "boulder", "name": "boulder", "pos": [0, -26, 17.5], "yaw": 0, "path": [[0, 0, -26, 0, 17.5], ["w8", 0, -26, 40, 8.8]]},
+        {"prop": "fog_bank", "pos": [0, -56, 0], "yaw": 0}
+      ],
+      "turkeys": [
+        {"id": "g1", "style": "shadow_giant:frozen", "at": [0, -54, 0], "scale": 3.8}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "terror", "at": 0},
+        {"who": "maya", "do": "face", "face": "sleep", "at": "w9"}
+      ],
+      "shots": [
+        {"at": 0, "on": "prop:boulder", "size": "medium", "height": "chest", "az": 25, "dutch": 12, "shake": [0, "w5"]},
+        {"at": "w5", "on": "maya", "size": "medium", "height": "chest", "az": 18, "dutch": -10},
+        {"at": "w10", "on": "maya", "size": "close", "height": "chest", "az": -12, "move": "push", "amount": 0.25},
+        {"at": "w15", "on": "maya", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.30}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", "w4", 0.95], ["rise", "w11", 0.7]]
+    },
+    {
+      "text": "And it did. The fog froze. The giant froze. Zero didn't mean no power, it meant zero time.",
+      "set": "horror_town",
+      "look": "mono_fog",
+      "place": {
+        "maya": [0, -26, 180]
+      },
+      "props": [
+        {"prop": "card_zero_gold", "name": "card", "pos": [0, -26.5, 6.2], "yaw": 180},
+        {"prop": "boulder", "name": "boulder", "pos": [0, -26, 9.0], "yaw": 40},
+        {"prop": "frozen_dust", "pos": [0, -48, 1.5], "yaw": 0},
+        {"prop": "fog_bank", "name": "fog", "pos": [0, -58, 0], "yaw": 0}
+      ],
+      "frames": [
+        {"name": "frozen_giant", "pos": [0, -54, 12], "size": [14, 14, 24]}
+      ],
+      "turkeys": [
+        {"id": "g1", "style": "shadow_giant:frozen", "at": [0, -54, 0], "scale": 3.8}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "shock", "at": 0},
+        {"who": "maya", "do": "look", "turn": -18, "at": "w5"},
+        {"who": "maya", "do": "face", "face": "smug", "at": "w11"}
+      ],
+      "shots": [
+        {"at": 0, "on": "maya", "size": "medium", "height": "ground", "az": 24, "move": "hold"},
+        {"at": "w4", "on": "prop:frozen_giant", "size": "wide", "height": "ground", "az": -14, "move": "hold"},
+        {"at": "w9", "on": "maya", "size": "medium", "height": "chest", "az": 12, "move": "push", "amount": 0.25},
+        {"at": "w14", "on": "maya", "size": "close", "height": "chest", "az": -8, "move": "hold"}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", 0, 1.0], ["ding", "w9", 0.7]]
+    },
+    {
+      "text": "For five whole seconds, Maya was the only person in the world who could move.",
+      "set": "horror_town",
+      "look": "mono_fog",
+      "place": {
+        "maya": [0, -26, -90]
+      },
+      "props": [
+        {"prop": "card_zero_gold", "pos": [6.5, -26, 6.3], "yaw": 180},
+        {"prop": "boulder", "pos": [0, -26, 9.0], "yaw": 40},
+        {"prop": "frozen_dust", "pos": [0, -48, 1.5], "yaw": 0},
+        {"prop": "fog_bank", "pos": [0, -58, 0], "yaw": 0}
+      ],
+      "turkeys": [
+        {"id": "g1", "style": "shadow_giant:frozen", "at": [0, -54, 0], "scale": 3.8}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "neutral", "at": 0},
+        {"who": "maya", "do": "walk", "to": [6.5, -26], "at": 0},
+        {"who": "maya", "do": "turn", "yaw": 180, "at": "w10"},
+        {"who": "maya", "do": "face", "face": "smug", "at": "w11"}
+      ],
+      "shots": [
+        {"at": 0, "on": "maya", "size": "medium", "height": "chest", "az": 32, "follow": true},
+        {"at": "w7", "on": "maya", "size": "medium", "height": "chest", "az": -24, "dutch": 9}
+      ],
+      "life": [0, 0],
+      "sfx": [["ding", "w2", 0.5], ["ding", "w8", 0.5]]
+    },
+    {
+      "text": "She thought she was unstoppable until she looked up, and saw the giant smiling back at her, with the exact same card above its head. Comment ZERO if you want Part 2!",
+      "set": "horror_town",
+      "look": "dark_fog",
+      "place": {
+        "maya": [6.5, -24, 180]
+      },
+      "props": [
+        {"prop": "card_zero_gold", "pos": [6.5, -24, 6.3], "yaw": 180, "hide": "w23", "path": [[0, 6.5, -24, 180, 6.3], ["w3", 6.5, -31, 180, 6.3]]},
+        {"prop": "boulder", "pos": [0, -26, 0.0], "yaw": 40},
+        {"prop": "vfx_impact_dust", "pos": [0, -26, 0.0], "yaw": 0},
+        {"prop": "vfx_teleport_smoke", "pos": [6.5, -52, 0.0], "yaw": 0, "show": "w5", "hide": "w8"},
+        {"prop": "vfx_teleport_smoke", "pos": [6.5, -22, 0.0], "yaw": 0, "show": "w6", "hide": "w11"},
+        {"prop": "card_zero_red", "name": "card", "pos": [6.5, -25.0, 27.5], "yaw": 180, "fade_in": ["w16", "w20"]},
+        {"prop": "giant_grab_hand", "pos": [6.5, -28.0, 15.0], "yaw": 180, "show": "w23", "path": [["w23", 6.5, -28.0, 180, 15.0], ["w29", 6.5, -29.6, 180, 7.6]]},
+        {"prop": "fog_bank", "pos": [0, -58, 0], "yaw": 0}
+      ],
+      "frames": [
+        {"name": "vanish_giant", "pos": [6.5, -52, 16.0], "size": [14, 12, 22]},
+        {"name": "maya_behind_wide", "pos": [6.5, -26, 13.0], "size": [14, 14, 25]},
+        {"name": "giant_smile_card", "pos": [6.5, -24.5, 20.5], "size": [14, 10, 18]}
+      ],
+      "turkeys": [
+        {"id": "g1_vanish", "style": "shadow_giant:frozen", "at": [6.5, -52, 0], "scale": 3.8, "hide": "w5"},
+        {"id": "g1_appear", "style": "shadow_giant:smile", "at": [6.5, -22, 180], "scale": 3.8, "show": "w6"}
+      ],
+      "do": [
+        {"who": "maya", "do": "face", "face": "smug", "at": 0},
+        {"who": "maya", "do": "walk", "to": [6.5, -31], "at": 0},
+        {"who": "maya", "do": "face", "face": "terror", "at": "w6"},
+        {"who": "maya", "do": "face", "face": "scream", "at": "w16"}
+      ],
+      "shots": [
+        {"at": 0, "on": "maya", "size": "medium", "height": "chest", "az": 22, "follow": true},
+        {"at": "w3", "on": "prop:vanish_giant", "size": "wide", "height": "ground", "az": 8, "move": "hold"},
+        {"at": "w6", "on": "maya", "size": "close", "height": "chest", "az": 10, "move": "hold"},
+        {"at": "w9", "on": "prop:maya_behind_wide", "size": "wide", "height": "ground", "az": 188, "world_az": true, "move": "pull", "amount": 0.25},
+        {"at": "w13", "on": "prop:giant_smile_card", "size": "wide", "height": "chest", "az": 180, "world_az": true, "move": "push", "amount": 0.15},
+        {"at": "w18", "on": "prop:giant_smile_card", "size": "medium", "height": "chest", "az": 174, "world_az": true, "move": "push", "amount": 0.15},
+        {"at": "w23", "on": "maya", "size": "medium", "height": "chest", "az": 16, "dutch": -10, "move": "push", "amount": 0.25}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", 0, 1.0], ["whoosh", "w5", 0.95], ["thud", "w6", 1.0], ["rise", "w13", 0.95], ["sparkle", "w16", 0.95], ["thud", "w23", 1.0]]
+    }
+  ]
+}

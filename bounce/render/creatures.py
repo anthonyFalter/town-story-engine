@@ -13,10 +13,13 @@ Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap al
 Used through the turkey/creature system: plan beat "turkeys": [{"id": "q", "style": "queen", "scale": 4, ...}].
 """
 import math
+import os
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "shadow_giant")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -194,6 +197,166 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
+def import_glb(k, rel_path, scale=1.0, z_offset=0.0, hide_names=(), color=None, rough=0.9):
+    """Import a CC0 .glb/.gltf model from assets/gltf/ and parent it to k.root."""
+    import bpy
+    import sets as S
+    path = os.path.join(ROOT_DIR, rel_path)
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    added = [o for o in bpy.data.objects if o not in before]
+    holder = bpy.data.objects.new("glb_holder", None)
+    bpy.context.scene.collection.objects.link(holder)
+    holder.parent = k.root
+    holder.location = (0, 0, z_offset)
+    holder.scale = (scale, scale, scale)
+    mat_override = S.mat("shadow_glb", color, rough) if color else None
+    for o in added:
+        if any(h.lower() in o.name.lower() for h in hide_names):
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        if o.parent is None:
+            o.parent = holder
+        if mat_override and o.type == "MESH":
+            o.data.materials.clear()
+            o.data.materials.append(mat_override)
+    return holder
+
+
+def _horror_skin_mat(name="horror_skin"):
+    """Procedural bumpy pale-ashen organic horror skin (clearly visible under moonlight, matching reference)."""
+    import bpy
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.14, 0.16, 0.17, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.55
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.62
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 18.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.72
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.55
+    bump.inputs["Distance"].default_value = 0.09
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def shadow_giant(k, pose="down", smile=False, frozen=False):
+    """High-detail gaunt horror monster (CC0 Quaternius ZombieSmooth.glb, 2,116 tris, ashen bumpy skin)
+    with large glowing wide horror eyes, unmistakable gaping razor-toothed horror grin, and front+rim lighting."""
+    import bpy
+    from mathutils import Vector
+
+    path = os.path.join(ROOT_DIR, "assets", "gltf", "shadow_giant", "zombie_colossus.glb")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    added = [o for o in bpy.data.objects if o not in before]
+    holder = bpy.data.objects.new("zombie_colossus_holder", None)
+    bpy.context.scene.collection.objects.link(holder)
+    holder.parent = k.root
+
+    skin_mat = _horror_skin_mat()
+    arm_obj = None
+    for o in added:
+        if o.type in ("LIGHT", "CAMERA", "SPEAKER") or "icosphere" in o.name.lower():
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        if o.parent is None:
+            o.parent = holder
+        if o.type == "ARMATURE":
+            arm_obj = o
+        elif o.type == "MESH":
+            for p in o.data.polygons:
+                p.use_smooth = True
+            o.data.materials.clear()
+            o.data.materials.append(skin_mat)
+
+    # zombie_colossus.glb faces -Y in posed frame; rotate 180 deg Z so it faces DEAD-ON +Y (straight at camera!)
+    s = 7.4 / 8.13
+    holder.rotation_euler = (0.0, 0.0, math.radians(180.0))
+    holder.scale = (s * 0.90, s * 0.90, s * 1.05)
+    holder.location = (0.0, 0.0, 0.0)
+
+    if arm_obj is not None:
+        # Clear erratic sideways-swaying glTF actions so the monster NEVER turns into profile or detaches its face!
+        # Pose cleanly on frame 12 (hunched stalking silhouette), then lock front-facing with subtle heavy breathing.
+        bpy.context.scene.frame_set(12)
+        bpy.context.view_layer.update()
+        arm_obj.animation_data_clear()
+        if "Head" in arm_obj.pose.bones:
+            pb = arm_obj.pose.bones["Head"]
+            pb.rotation_mode = "XYZ"
+            pb.rotation_euler = (math.radians(8.0), 0.0, 0.0)
+        if not frozen:
+            # Smooth, heavy colossal breathing heave on holder scale (100% front-facing, zero jank!)
+            base_sx, base_sy, base_sz = holder.scale
+            for fi in range(1, 260, 6):
+                breath = 1.0 + 0.025 * math.sin(fi * 0.12)
+                holder.scale = (base_sx * (1.0 + 0.01 * math.sin(fi * 0.12)), base_sy, base_sz * breath)
+                holder.keyframe_insert("scale", frame=fi)
+
+    # Attach eyes & razor-toothed horror grin DIRECTLY to the Armature's Head bone so they NEVER detach when it moves!
+    # Verified Head bone axes: local X = left/right across face, local Y = up along skull (origin at tail/crown),
+    # local +Z = straight out the FRONT of the sculpted face (toward camera after 180 deg Z rotation!).
+    face_anchor = bpy.data.objects.new(k.name + "_face_anchor", None)
+    bpy.context.scene.collection.objects.link(face_anchor)
+    if arm_obj is not None and "Head" in arm_obj.data.bones:
+        face_anchor.parent = arm_obj
+        face_anchor.parent_type = "BONE"
+        face_anchor.parent_bone = "Head"
+        face_anchor.location = (0.0, 0.0, 0.0)
+        face_anchor.rotation_euler = (0.0, 0.0, 0.0)
+    else:
+        face_anchor.parent = k.root
+        face_anchor.location = (0.0, 0.45, 6.5)
+
+    def _face_part(ob):
+        ob.parent = face_anchor
+        return ob
+
+    # Sunken dark horror eye sockets + glowing pale cyan-white wide eyes with pinpoint pupils
+    # (local X = left/right, local Y = down from crown, local +Z = out front of face)
+    for sx in (-1, 1):
+        _face_part(k.sphere(0.13, (sx * 0.21, -0.34, 0.46), "#04060a", scale=(1.05, 1.15, 0.55), rough=0.9))
+        _face_part(k.sphere(0.095, (sx * 0.21, -0.34, 0.51), "#e0f2fe", scale=(0.95, 1.15, 0.55), emit=5.8))
+        _face_part(k.sphere(0.030, (sx * 0.21, -0.34, 0.56), "#020617", scale=(0.9, 1.05, 0.4), rough=0.1))
+    if smile:
+        # Creepy ear-to-ear gaping crimson-black horror grin + gleaming white razor fangs locked to the jaw!
+        my = -0.74
+        _face_part(k.sphere(0.26, (0.0, my, 0.48), "#1a0408", scale=(1.38, 0.78, 0.55), rough=0.3))
+        for i in range(-4, 5):
+            tx = i * 0.068
+            curve = 0.010 * (i * i)
+            # Upper fangs pointing down (-Y), lower fangs pointing up (+Y)
+            _face_part(k.cyl(0.024, 0.12, (tx, my + 0.08 + curve, 0.58), "#ffffff", r2=0.004, rot=(90, 0, 0), sides=6, emit=4.0, bevel=0.0))
+            _face_part(k.cyl(0.022, 0.11, (tx, my - 0.09 + curve, 0.57), "#f1f5f9", r2=0.004, rot=(-90, 0, 0), sides=6, emit=3.6, bevel=0.0))
+    # Front eerie moonlight key + back rim light so the ENTIRE sculpted gaunt body, arms & horror face read clearly!
+    lt_front = bpy.data.lights.new(k.name + "_key", "POINT")
+    lt_front.energy = 2600.0
+    lt_front.color = (0.68, 0.80, 1.0)
+    lt_front.shadow_soft_size = 1.8
+    lob_f = bpy.data.objects.new(k.name + "_key", lt_front)
+    bpy.context.scene.collection.objects.link(lob_f)
+    lob_f.parent = k.root
+    lob_f.location = (0.0, 4.2, 5.5)
+
+    lt_rim = bpy.data.lights.new(k.name + "_rim", "POINT")
+    lt_rim.energy = 2400.0
+    lt_rim.color = (0.50, 0.70, 1.0)
+    lob_r = bpy.data.objects.new(k.name + "_rim", lt_rim)
+    bpy.context.scene.collection.objects.link(lob_r)
+    lob_r.parent = k.root
+    lob_r.location = (0.0, -3.2, 6.8)
+    return holder
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -212,6 +375,10 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
+    elif style == "shadow_giant":                    # "shadow_giant", "shadow_giant:reach", "shadow_giant:smile", "shadow_giant:frozen"
+        opts = arg.split(":") if arg else []
+        shadow_giant(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"),
+                     smile="smile" in opts, frozen="frozen" in opts)
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

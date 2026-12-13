@@ -91,6 +91,33 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
+LOOKS["dark_fog"] = dict(      # pitch-black fog rolling over town: moody horror contrast + warm practical streetlamps
+    exposure=0.10, sat=1.10, contrast=0.16, lift=(0.0, 0.0, 0.0),
+    bloom=0.42, bloom_threshold=1.05, bloom_size=0.48,
+    haze=dict(color="#151b28", start=12.0, scale=28.0, max=0.88),
+    dof=((18.0, 0.4), (10.0, 2.6), (5.5, 4.8)),
+    sun=dict(energy=1.6, elev=38.0, az=30.0, color="#9fb4ff", angle=2.5),
+    ambient=dict(color="#3d4b7a", strength=0.62),
+    sky=[(0.0, "#090c14"), (0.3, "#121826"), (1.0, "#04060a")],
+    clouds=[(0.5, "#141c2c"), (0.8, "#1e293d")],
+    night=True,
+)
+LOOKS["mono_fog"] = dict(      # time-freeze monochrome: crisp B&W high-contrast without blowing out the 0 card
+    LOOKS["dark_fog"],
+    exposure=0.04, sat=0.0, contrast=0.22,
+    bloom=0.32, bloom_threshold=1.25, bloom_size=0.45,
+)
+LOOKS["twilight_fog"] = dict(  # eerie dusk/twilight skyline: glowing peach-amber horizon silhouetting colossal giants
+    exposure=0.12, sat=1.18, contrast=0.16, lift=(0.0, 0.0, 0.0),
+    bloom=0.45, bloom_threshold=1.0, bloom_size=0.5,
+    haze=dict(color="#3d4e68", start=45.0, scale=220.0, max=0.68),
+    dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)),
+    sun=dict(energy=2.0, elev=10.0, az=-40.0, color="#ff9d76", angle=3.0),
+    ambient=dict(color="#4a5d82", strength=0.68),
+    sky=[(0.0, "#f5a582"), (0.14, "#d98276"), (0.32, "#5e6e8f"), (0.65, "#2b4266"), (1.0, "#14223b")],
+    clouds=[(0.45, "#465878"), (0.78, "#94a3b8")],
+    night=True,
+)
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",
             "park": "day", "school_front": "day"}
@@ -1283,6 +1310,52 @@ def prop(p, fps=24):
             if len(key) > 6:                  # 7th value: scale (creatures that grow / shrink)
                 r.scale = (key[6],) * 3
                 r.keyframe_insert("scale", frame=f)
+        # Dynamic procedural animation for flashy manhwa power VFX (spin, pulse, crackle, light strobe)
+        pname = p.get("prop", "")
+        if p.get("kind") == "lib" and pname in ("vfx_fire_pillar", "vfx_speed_trail", "vfx_lightning_strike"):
+            n_fr = max(72, int(round(fps * 4.0)))
+            lights = [o for o in _all_children(r) if o.type == "LIGHT"]
+            for fi in range(1, n_fr + 1):
+                if pname == "vfx_fire_pillar":
+                    r.rotation_euler = (0, 0, math.radians(fi * 22.0))
+                    pulse = 0.92 + 0.22 * math.sin(fi * 0.75)
+                    r.scale = (pulse, pulse, 0.85 + 0.35 * abs(math.sin(fi * 0.55)))
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 1400.0 + 900.0 * math.sin(fi * 0.9)
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_speed_trail":
+                    pulse = 0.85 + 0.30 * abs(math.sin(fi * 0.9))
+                    r.scale = (1.0 + 0.2 * math.sin(fi * 0.8), pulse, pulse)
+                    r.keyframe_insert("scale", frame=fi)
+                elif pname == "vfx_lightning_strike":
+                    # Violent crackling electric flicker & jagged rotation jitter every 1-2 frames!
+                    on = (fi % 3 != 0)
+                    r.rotation_euler = (0, 0, math.radians((fi * 47) % 360))
+                    sc = (1.15 if (fi % 2 == 0) else 0.85) if on else 0.01
+                    r.scale = (sc, sc, 1.0 if on else 0.01)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 3800.0 if on else 120.0
+                        lo.data.keyframe_insert("energy", frame=fi)
+        elif p.get("kind") == "lib" and pname == "vfx_teleport_smoke":
+            # Dramatic billowing burst expansion & dissipation over ~1.0s from its show time
+            t0 = 0.0
+            for vt, vv in p.get("vis", []):
+                if vv:
+                    t0 = vt
+                    break
+            f0 = max(1, int(round(t0 * fps)) + 1)
+            f1 = f0 + int(round(fps * 1.1))
+            for fi in range(f0, f1 + 1):
+                u = (fi - f0) / float(max(1, f1 - f0))
+                sc = 0.35 + 1.45 * (1.0 - (1.0 - u) ** 2)
+                r.scale = (sc, sc, sc * (0.9 + 0.3 * u))
+                r.rotation_euler = (0, 0, math.radians(u * 55.0))
+                r.keyframe_insert("scale", frame=fi)
+                r.keyframe_insert("rotation_euler", frame=fi)
         wings = [o for o in _all_children(r) if o.name.startswith("bugwing")]
         if wings and p.get("path"):           # buzzing wings: flap on every frame of the path
             t_end = p["path"][-1][0]
@@ -1298,6 +1371,35 @@ def prop(p, fps=24):
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
                                                              for k in p["path"]], half=(1.6 * sc, 1.6 * sc, 1.9 * sc),
                                vis=p.get("vis")))
+        if p.get("fade_in"):                  # smooth material Alpha + Emission fade-in from t0 to t1
+            ft0, ft1 = p["fade_in"]
+            f0 = max(1, int(round(ft0 * fps)) + 1)
+            f1 = max(f0 + 1, int(round(ft1 * fps)) + 1)
+            for o in _all_children(r):
+                if o.type != "MESH" or not o.data.materials:
+                    continue
+                o.hide_render = True
+                o.keyframe_insert("hide_render", frame=0)
+                o.hide_render = False
+                o.keyframe_insert("hide_render", frame=f0)
+                for mi, m in enumerate(list(o.data.materials)):
+                    if not m or not m.use_nodes:
+                        continue
+                    mc = m.copy()
+                    mc.blend_method = "BLEND" if hasattr(mc, "blend_method") else "OPAQUE"
+                    o.data.materials[mi] = mc
+                    bsdf = mc.node_tree.nodes.get("Principled BSDF")
+                    if not bsdf:
+                        continue
+                    em0 = bsdf.inputs["Emission Strength"].default_value if "Emission Strength" in bsdf.inputs else 0.0
+                    for fi in range(f0, f1 + 1):
+                        u = (fi - f0) / float(f1 - f0)
+                        if "Alpha" in bsdf.inputs:
+                            bsdf.inputs["Alpha"].default_value = u
+                            bsdf.inputs["Alpha"].keyframe_insert("default_value", frame=fi)
+                        if "Emission Strength" in bsdf.inputs:
+                            bsdf.inputs["Emission Strength"].default_value = em0 * u
+                            bsdf.inputs["Emission Strength"].keyframe_insert("default_value", frame=fi)
         if p.get("vis") and p.get("kind") != "turkey":   # timed visibility keys (turkeys: per-frame, see MOVERS)
             obs = _all_children(r)
             for o in obs:
