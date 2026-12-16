@@ -1,0 +1,9 @@
+{
+  "use": "cozy suburban house hallway outside Leo's bedroom",
+  "look": "room",
+  "surface": "wood",
+  "ambience": ["amb_house", 34],
+  "stage": [-16, -4.5, 16, 4.5],
+  "lanes": [],
+  "spots": []
+}

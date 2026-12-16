@@ -1,0 +1,12 @@
+{
+  "use": "vibrant anime-Roblox neon battlegrounds plaza surrounded by stylized city skyscrapers, glowing cyan-violet combat ring, neon light pillars, and cracked battle ruins (looks: battlegrounds_neon, mono_fog, arena_dark)",
+  "look": "battlegrounds_neon",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-16, -18, 16, 14],
+  "regions": [
+    [[-24, -24, 24, 24], "concrete"]
+  ],
+  "lanes": [[-16, -16, 16, -16], [-16, 12, 16, 12]],
+  "spots": [[-14, -10, -70], [-14, -2, -85], [14, -10, 70], [14, -2, 85], [-10, -14, -30], [10, -14, 30]]
+}

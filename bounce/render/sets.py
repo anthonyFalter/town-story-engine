@@ -118,6 +118,28 @@ LOOKS["twilight_fog"] = dict(  # eerie dusk/twilight skyline: glowing peach-ambe
     clouds=[(0.45, "#465878"), (0.78, "#94a3b8")],
     night=True,
 )
+LOOKS["arena_dark"] = dict(    # dark fantasy manhwa colosseum: crimson-indigo storm sky, high contrast, readable faces
+    exposure=0.16, sat=1.18, contrast=0.18, lift=(0.0, 0.0, 0.0),
+    bloom=0.52, bloom_threshold=0.95, bloom_size=0.52,
+    haze=dict(color="#18121f", start=18.0, scale=42.0, max=0.78),
+    dof=((18.0, 0.3), (10.0, 2.2), (5.5, 4.2)),
+    sun=dict(energy=1.9, elev=36.0, az=35.0, color="#b8c7ff", angle=2.5),
+    ambient=dict(color="#463e66", strength=0.72),
+    sky=[(0.0, "#240a14"), (0.22, "#190c1e"), (0.55, "#0d0d1a"), (1.0, "#05060b")],
+    clouds=[(0.4, "#2d1424"), (0.8, "#1e1b2e")],
+    night=True,
+)
+LOOKS["battlegrounds_neon"] = dict(  # clean Roblox Studio twilight (Disnats-style clarity, near-zero bloom, crisp faces)
+    exposure=0.05, sat=1.06, contrast=0.06, lift=(0.0, 0.0, 0.0),
+    bloom=0.08, bloom_threshold=1.80, bloom_size=0.25,
+    haze=dict(color="#283554", start=65.0, scale=140.0, max=0.45),
+    dof=((18.0, 0.0), (10.0, 1.0), (5.5, 2.0)),
+    sun=dict(energy=2.8, elev=42.0, az=30.0, color="#f8fafc", angle=2.5),
+    ambient=dict(color="#8fa6d4", strength=0.88),
+    sky=[(0.0, "#4f4685"), (0.25, "#31356e"), (0.55, "#1e2752"), (1.0, "#111836")],
+    clouds=[(0.4, "#5b558a"), (0.8, "#3e4d7a")],
+    night=True,
+)
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",
             "park": "day", "school_front": "day"}
@@ -1312,9 +1334,17 @@ def prop(p, fps=24):
                 r.keyframe_insert("scale", frame=f)
         # Dynamic procedural animation for flashy manhwa power VFX (spin, pulse, crackle, light strobe)
         pname = p.get("prop", "")
-        if p.get("kind") == "lib" and pname in ("vfx_fire_pillar", "vfx_speed_trail", "vfx_lightning_strike"):
-            n_fr = max(72, int(round(fps * 4.0)))
+        if p.get("kind") == "lib" and pname in ("vfx_fire_pillar", "vfx_speed_trail", "vfx_lightning_strike",
+                                              "vfx_sword_sparks", "vfx_energy_blast", "vfx_rain",
+                                              "vfx_swap_lightning", "vfx_gold_aura", "vfx_sword_shatter",
+                                              "vfx_mythic_charge", "vfx_absorb_vortex", "sky_raid_portal",
+                                              "vfx_city_explosion", "vfx_charge_orb", "vfx_sky_beam",
+                                              "vfx_nuke_explosion", "vfx_slash_cyan", "vfx_slash_crimson",
+                                              "vfx_slash_gold", "vfx_ground_debris", "vfx_sky_rift"):
+            n_fr = max(72, int(round(fps * 16.0)))
             lights = [o for o in _all_children(r) if o.type == "LIGHT"]
+            base_loc = tuple(r.location)
+            base_sc = p.get("scale", 1.0)
             for fi in range(1, n_fr + 1):
                 if pname == "vfx_fire_pillar":
                     r.rotation_euler = (0, 0, math.radians(fi * 22.0))
@@ -1340,6 +1370,205 @@ def prop(p, fps=24):
                     for lo in lights:
                         lo.data.energy = 3800.0 if on else 120.0
                         lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_sword_sparks":
+                    r.rotation_euler = (math.radians(fi * 17.0), math.radians(fi * 11.0), math.radians(fi * 31.0))
+                    sc = 0.88 + 0.36 * abs(math.sin(fi * 0.95))
+                    r.scale = (sc, sc, sc)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 2400.0 + 1400.0 * abs(math.sin(fi * 1.1))
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_energy_blast":
+                    pulse = 0.88 + 0.26 * math.sin(fi * 1.0)
+                    r.scale = (pulse, 1.0 + 0.12 * math.sin(fi * 0.7), pulse)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 1800.0 + 800.0 * math.sin(fi * 1.2)
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_rain":
+                    # Continuous fast downward rain cycle (wraps cleanly every 12 frames)
+                    dz = -((fi % 12) / 12.0) * 5.0
+                    r.location = (base_loc[0] - (fi % 12) * 0.05, base_loc[1], base_loc[2] + dz)
+                    r.keyframe_insert("location", frame=fi)
+                elif pname == "vfx_swap_lightning":
+                    on = (fi % 4 != 0)
+                    r.rotation_euler = (math.radians((fi * 53) % 360), 0, 0)
+                    sc = (1.12 if (fi % 2 == 0) else 0.92) if on else 0.25
+                    r.scale = (1.0, sc, sc)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 3600.0 if on else 400.0
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_gold_aura":
+                    r.rotation_euler = (0, 0, math.radians(fi * 26.0))
+                    pulse = 0.94 + 0.16 * math.sin(fi * 0.85)
+                    r.scale = (pulse, pulse, 0.92 + 0.18 * abs(math.sin(fi * 0.6)))
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 700.0 + 300.0 * math.sin(fi * 0.9)
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_sword_shatter":
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 0.9)))
+                    sc = 0.35 + 1.85 * (1.0 - (1.0 - u) ** 2)
+                    r.scale = (sc, sc, sc)
+                    r.rotation_euler = (math.radians(u * 40.0), math.radians(u * 25.0), math.radians(u * 85.0))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                elif pname == "vfx_mythic_charge":
+                    r.rotation_euler = (0, 0, math.radians(fi * 32.0))
+                    pulse = 0.92 + 0.18 * math.sin(fi * 0.95)
+                    r.scale = (pulse, pulse, 0.94 + 0.18 * abs(math.sin(fi * 0.65)))
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 600.0 + 300.0 * math.sin(fi * 1.1)
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_absorb_vortex":
+                    r.rotation_euler = (0, math.radians(fi * 38.0), math.radians(p.get("yaw", 0)))
+                    pulse = 0.88 + 0.18 * math.sin(fi * 1.1)
+                    r.scale = (pulse, 0.94 + 0.12 * math.cos(fi * 0.9), pulse)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 550.0 + 250.0 * abs(math.sin(fi * 1.2))
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "sky_raid_portal":
+                    # Dramatic staged expansion: rips open smoothly from 0.04 -> base_sc over 1.5s, then pulses & spins!
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 1.55)))
+                    grow = 0.04 + 0.96 * (1.0 - (1.0 - u) ** 3)
+                    pulse = 0.96 + 0.06 * math.sin(fi * 0.65)
+                    sc = base_sc * grow * pulse
+                    r.rotation_euler = (0, math.radians((fi - f0) * (8.0 + 14.0 * u)), math.radians(p.get("yaw", 0)))
+                    r.scale = (sc, base_sc * max(0.25, grow), sc)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = (100.0 + 2200.0 * grow) + 450.0 * math.sin(fi * 0.9)
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_sky_rift":
+                    # Stage 2 dimensional sky crack: rips lengthwise 0.06 -> 1.25 with crackling jagged tremor!
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 1.15)))
+                    grow = 0.06 + 1.14 * (1.0 - (1.0 - u) ** 2)
+                    flicker = 1.08 if (fi % 3 != 0) else 0.72
+                    r.scale = (base_sc * (0.25 + 0.95 * u) * flicker, base_sc, base_sc * grow)
+                    r.rotation_euler = (0, math.radians(((fi * 7) % 5 - 2) * 1.2), math.radians(p.get("yaw", 0)))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = (300.0 + 2000.0 * u) * (1.2 if fi % 2 == 0 else 0.65)
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_city_explosion":
+                    u = min(1.0, (fi - 1) / max(1.0, fps * 1.4))
+                    sc = 0.22 + 1.08 * (1.0 - (1.0 - u) ** 3)
+                    r.scale = (sc, sc, sc * (0.85 + 0.35 * u))
+                    r.rotation_euler = (0, 0, math.radians(fi * 6.0))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                elif pname == "vfx_charge_orb":
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 1.6)))
+                    sc = 0.15 + 1.75 * (u ** 1.4) + 0.12 * math.sin(fi * 1.4)
+                    r.scale = (sc, sc, sc)
+                    r.rotation_euler = (math.radians(fi * 24.0), math.radians(fi * 18.0), math.radians(fi * 32.0))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                elif pname == "vfx_sky_beam":
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 0.22)))
+                    pulse = 0.90 + 0.18 * math.sin(fi * 1.8)
+                    # Shoots rapidly out along local +Y (from 0.04 to 1.0 length in 0.22s!)
+                    r.scale = (pulse, max(0.04, u), pulse)
+                    r.keyframe_insert("scale", frame=fi)
+                elif pname == "vfx_nuke_explosion":
+                    # Terrifying multi-stage anime nuclear detonation across the full ~3.3s zoom-out!
+                    # Stage 1: Blinding fireball orb violently erupts (0..0.85s)
+                    # Stage 2: Fresnel Mach shockwave dome & rings rip outward past city bounds while mushroom cap boils upward (0..3.1s)!
+                    u = min(1.0, (fi - 1) / max(1.0, fps * 3.10))
+                    u_orb = min(1.0, (fi - 1) / max(1.0, fps * 0.85))
+                    sc_root = base_sc * (0.55 + 0.78 * (1.0 - (1.0 - u_orb) ** 3))
+                    r.scale = (sc_root, sc_root, sc_root)
+                    r.keyframe_insert("scale", frame=fi)
+                    for ch in _all_children(r):
+                        if ch.name.endswith("_nuke_dome"):
+                            sd = 0.45 + 1.85 * (1.0 - (1.0 - u) ** 2)
+                            ch.scale = (sd, sd, sd * 0.76)
+                            ch.keyframe_insert("scale", frame=fi)
+                        elif ch.name.endswith("_nuke_ring1") or ch.name.endswith("_nuke_ring2"):
+                            sr = 0.35 + 2.25 * u
+                            ch.scale = (sr, sr, 1.0)
+                            ch.keyframe_insert("scale", frame=fi)
+                        elif ch.name.endswith("_nuke_cloud"):
+                            ch.location = (0.0, 0.0, -28.0 + 52.0 * (1.0 - (1.0 - u) ** 2))
+                            sc_c = 0.50 + 0.80 * u
+                            ch.scale = (sc_c, sc_c, sc_c)
+                            ch.rotation_euler = (0.0, 0.0, math.radians(u * 36.0))
+                            ch.keyframe_insert("location", frame=fi)
+                            ch.keyframe_insert("scale", frame=fi)
+                            ch.keyframe_insert("rotation_euler", frame=fi)
+                elif pname in ("vfx_slash_cyan", "vfx_slash_crimson", "vfx_slash_gold"):
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    dur_fr = max(5.0, fps * 0.24)
+                    if fi < f0 or fi > f0 + dur_fr:
+                        r.scale = (0.0001, 0.0001, 0.0001)
+                    else:
+                        u = (fi - f0) / dur_fr
+                        env = math.sin(math.pi * u)  # snappy pop-in -> crisp peak -> vanish cleanly!
+                        sc = base_sc * (0.45 + 0.72 * env)
+                        r.scale = (sc, sc, base_sc * max(0.05, env))
+                        r.rotation_euler = (math.radians(22.0), math.radians(-18.0), math.radians(p.get("yaw", 0) + u * 125.0))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                elif pname == "vfx_ground_debris":
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 0.65)))
+                    sc = base_sc * (0.40 + 1.35 * (1.0 - (1.0 - u) ** 2))
+                    r.scale = (sc, sc, sc * (1.2 - 0.5 * u))
+                    r.location = (base_loc[0], base_loc[1], base_loc[2] + 3.2 * u * (1.0 - 0.65 * u))
+                    r.rotation_euler = (0.0, 0.0, math.radians(u * 45.0))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("location", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
         elif p.get("kind") == "lib" and pname == "vfx_teleport_smoke":
             # Dramatic billowing burst expansion & dissipation over ~1.0s from its show time
             t0 = 0.0

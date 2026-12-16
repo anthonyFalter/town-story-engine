@@ -19,7 +19,7 @@ import proplib
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "shadow_giant")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "shadow_giant", "tyrant", "raid_boss")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -357,6 +357,298 @@ def shadow_giant(k, pose="down", smile=False, frozen=False):
     return holder
 
 
+def _obsidian_armor_mat(name="tyrant_obsidian"):
+    """Polished dark obsidian plate armor with subtle metallic specular sheen."""
+    import bpy
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.045, 0.052, 0.075, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.85
+    bsdf.inputs["Roughness"].default_value = 0.28
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.75
+    return m
+
+
+def _tyrant_cape_mat(name="tyrant_cape"):
+    import bpy
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.28, 0.02, 0.03, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.78
+    return m
+
+
+def _flaming_sword_mat(name="tyrant_flame_blade"):
+    import bpy
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.95, 0.22, 0.03, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.65
+    bsdf.inputs["Roughness"].default_value = 0.25
+    bsdf.inputs["Emission Color"].default_value = (1.0, 0.32, 0.04, 1.0)
+    bsdf.inputs["Emission Strength"].default_value = 4.5
+    return m
+
+
+def tyrant(k, pose="idle"):
+    """Obsidian-armored dark fantasy Tyrant (CC0 KayKit Knight.glb) wielding a giant flaming 2H greatsword.
+    Poses: idle, slam, walk, hit, down, unarmed. Faces +Y at yaw=0, ~7.4 studs at scale=1.0."""
+    import bpy
+
+    path = os.path.join(ROOT_DIR, "assets", "gltf", "arena", "knight.glb")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    added = [o for o in bpy.data.objects if o not in before]
+
+    holder = bpy.data.objects.new(k.name + "_tyrant_holder", None)
+    bpy.context.scene.collection.objects.link(holder)
+    holder.parent = k.root
+
+    hide_weapons = {"1h_sword", "1h_sword_offhand", "badge_shield", "rectangle_shield",
+                    "round_shield", "spike_shield", "icosphere"}
+    if pose in ("down", "unarmed"):
+        hide_weapons.add("2h_sword")
+
+    armor_mat = _obsidian_armor_mat()
+    cape_mat = _tyrant_cape_mat()
+    sword_mat = _flaming_sword_mat()
+
+    arm_obj = None
+    sword_obj = None
+    for o in added:
+        low = o.name.lower().split(".")[0]
+        if o.type in ("LIGHT", "CAMERA", "SPEAKER") or low in hide_weapons:
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        if o.parent is None:
+            o.parent = holder
+        if o.type == "ARMATURE":
+            arm_obj = o
+        elif o.type == "MESH":
+            for p in o.data.polygons:
+                p.use_smooth = True
+            o.data.materials.clear()
+            if "cape" in low:
+                o.data.materials.append(cape_mat)
+            elif "2h_sword" in low:
+                o.data.materials.append(sword_mat)
+                sword_obj = o
+                o.scale = (o.scale[0] * 1.45, o.scale[1] * 1.45, o.scale[2] * 1.55)
+            else:
+                o.data.materials.append(armor_mat)
+
+    # Knight.glb is 2.46 units tall facing -Y -> rotate 180 deg Z to face +Y, scale 3.0x (~7.4 studs at scale=1)
+    s = 7.4 / 2.46
+    holder.rotation_euler = (0.0, 0.0, math.radians(180.0))
+    holder.scale = (s, s, s)
+    holder.location = (0.0, 0.0, 0.0)
+
+    act_map = {
+        "idle": ("2H_Melee_Idle_Rig", True, 1),
+        "slam": ("2H_Melee_Attack_Chop_Rig", False, 17),
+        "walk": ("Walking_B_Rig", True, 1),
+        "hit": ("Hit_B_Rig", False, 10),
+        "down": ("Death_A_Pose_Rig", False, 1),
+        "unarmed": ("Unarmed_Idle_Rig", True, 1),
+    }
+    act_name, loop_anim, freeze_fr = act_map.get(pose, ("2H_Melee_Idle_Rig", True, 1))
+
+    if arm_obj is not None and act_name in bpy.data.actions:
+        act = bpy.data.actions[act_name]
+        arm_obj.animation_data_create()
+        arm_obj.animation_data.action = act
+        if not loop_anim:
+            bpy.context.scene.frame_set(freeze_fr)
+            bpy.context.view_layer.update()
+            arm_obj.animation_data_clear()
+        else:
+            # Make the action loop cleanly across the whole segment
+            for fc in act.fcurves:
+                mod = fc.modifiers.new(type="CYCLES")
+                mod.mode_before = "REPEAT"
+                mod.mode_after = "REPEAT"
+
+    # Glowing crimson visor eyes attached to the head bone (positioned inside the visor slit, not on the crown)
+    if arm_obj is not None and "head" in arm_obj.data.bones:
+        eye_anchor = bpy.data.objects.new(k.name + "_eye_anchor", None)
+        bpy.context.scene.collection.objects.link(eye_anchor)
+        eye_anchor.parent = arm_obj
+        eye_anchor.parent_type = "BONE"
+        eye_anchor.parent_bone = "head"
+        eye_anchor.location = (0.0, 0.0, 0.0)
+        for sx in (-1, 1):
+            eob = k.sphere(0.055, (sx * 0.14, -0.32, -0.36), "#ff2a2a", scale=(1.4, 0.55, 0.55), emit=8.0)
+            eob.parent = eye_anchor
+            eob.visible_shadow = False
+
+    # Fiery rim & key lights so the obsidian armor gleams dramatically in the dark arena
+    lt_key = bpy.data.lights.new(k.name + "_tkey", "POINT")
+    lt_key.energy = 2400.0
+    lt_key.color = (1.0, 0.42, 0.18) if sword_obj else (0.75, 0.82, 1.0)
+    lt_key.shadow_soft_size = 1.6
+    lob_k = bpy.data.objects.new(k.name + "_tkey", lt_key)
+    bpy.context.scene.collection.objects.link(lob_k)
+    lob_k.parent = k.root
+    lob_k.location = (0.0, 4.0, 5.2)
+
+    lt_rim = bpy.data.lights.new(k.name + "_trim", "POINT")
+    lt_rim.energy = 2600.0
+    lt_rim.color = (1.0, 0.24, 0.14)
+    lob_r = bpy.data.objects.new(k.name + "_trim", lt_rim)
+    bpy.context.scene.collection.objects.link(lob_r)
+    lob_r.parent = k.root
+    lob_r.location = (0.0, -3.5, 7.2)
+    return holder
+
+
+def _raid_boss_skin_mat(name="raid_boss_void_obsidian"):
+    """Pitch-black bumpy organic void-obsidian flesh (terrifying high-contrast silhouette, never bright pink!)."""
+    import bpy
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.025, 0.020, 0.035, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.25
+    bsdf.inputs["Roughness"].default_value = 0.48
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.65
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 22.0
+    noise.inputs["Detail"].default_value = 10.0
+    noise.inputs["Roughness"].default_value = 0.78
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.75
+    bump.inputs["Distance"].default_value = 0.12
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def raid_boss(k, pose="reach"):
+    """Colossal terrifying Void-Titan Sky Raid Boss (built on sculpted gaunt CC0 zombie_colossus.glb + jagged obsidian
+    curved horns, sunken pitch-black sockets, burning crimson-white eyes, gaping razor-fang jaw, and colossal reaching pose).
+    Faces +Y dead-on at yaw=0, ~10.0 studs tall at scale=1.0 (use scale 3.5-4.5 to dwarf skyscrapers!)."""
+    import bpy
+
+    path = os.path.join(ROOT_DIR, "assets", "gltf", "shadow_giant", "zombie_colossus.glb")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    added = [o for o in bpy.data.objects if o not in before]
+
+    holder = bpy.data.objects.new(k.name + "_raid_boss_holder", None)
+    bpy.context.scene.collection.objects.link(holder)
+    holder.parent = k.root
+
+    skin_mat = _raid_boss_skin_mat()
+    arm_obj = None
+    for o in added:
+        if o.type in ("LIGHT", "CAMERA", "SPEAKER") or "icosphere" in o.name.lower():
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        if o.parent is None:
+            o.parent = holder
+        if o.type == "ARMATURE":
+            arm_obj = o
+        elif o.type == "MESH":
+            for p in o.data.polygons:
+                p.use_smooth = True
+            o.data.materials.clear()
+            o.data.materials.append(skin_mat)
+
+    # Rotate 180 deg Z so sculpted face points dead-on +Y toward camera; tall gaunt titan proportions (~10 studs @ scale=1)
+    s = 10.0 / 8.13
+    holder.rotation_euler = (0.0, 0.0, math.radians(180.0))
+    holder.scale = (s * 1.05, s * 0.95, s * 1.15)
+    holder.location = (0.0, 0.0, 0.0)
+
+    if arm_obj is not None:
+        bpy.context.scene.frame_set(12)
+        bpy.context.view_layer.update()
+        arm_obj.animation_data_clear()
+        if "Head" in arm_obj.pose.bones:
+            pb = arm_obj.pose.bones["Head"]
+            pb.rotation_mode = "XYZ"
+            pb.rotation_euler = (math.radians(14.0), 0.0, 0.0)  # tilted down staring right at Kai!
+
+    # Slow ominous colossal looming heave
+    base_sx, base_sy, base_sz = holder.scale
+    for fi in range(1, 200, 6):
+        b = 1.0 + 0.025 * math.sin(fi * 0.10)
+        holder.scale = (base_sx * b, base_sy, base_sz * b)
+        holder.keyframe_insert("scale", frame=fi)
+
+    # Lock terrifying sunken eyes, razor-fanged maw, and towering jagged obsidian horns directly to Head bone!
+    face_anchor = bpy.data.objects.new(k.name + "_rb_face_anchor", None)
+    bpy.context.scene.collection.objects.link(face_anchor)
+    if arm_obj is not None and "Head" in arm_obj.data.bones:
+        face_anchor.parent = arm_obj
+        face_anchor.parent_type = "BONE"
+        face_anchor.parent_bone = "Head"
+        face_anchor.location = (0.0, 0.0, 0.0)
+        face_anchor.rotation_euler = (0.0, 0.0, 0.0)
+    else:
+        face_anchor.parent = k.root
+        face_anchor.location = (0.0, 0.5, 8.5)
+
+    def _fp(ob):
+        ob.parent = face_anchor
+        return ob
+
+    # Deep black eye sockets + blazing crimson outer glow + pinpoint white nightmare irises
+    for sx in (-1, 1):
+        _fp(k.sphere(0.16, (sx * 0.22, -0.34, 0.46), "#020205", scale=(1.15, 1.0, 0.55), rough=0.95))
+        _fp(k.sphere(0.11, (sx * 0.22, -0.34, 0.51), "#ff1e42", scale=(1.15, 0.62, 0.50), emit=6.5))
+        _fp(k.sphere(0.042, (sx * 0.22, -0.34, 0.55), "#ffffff", scale=(0.85, 0.70, 0.40), emit=9.0))
+        # Sweeping massive jagged obsidian demon horns curving outward and upward from the temples!
+        _fp(k.cyl(0.14, 0.95, (sx * 0.55, 0.12, 0.05), "#0a0812", r2=0.06, rot=(18, sx * -48, 0), sides=7, rough=0.35, bevel=0.0))
+        _fp(k.cyl(0.07, 1.05, (sx * 0.95, 0.65, 0.22), "#14091e", r2=0.01, rot=(-22, sx * -22, 0), sides=6, rough=0.30, bevel=0.0))
+        # Inner crimson horn veins
+        _fp(k.cyl(0.03, 0.75, (sx * 0.56, 0.15, 0.14), "#ff1e42", r2=0.01, rot=(18, sx * -48, 0), sides=5, emit=4.5, bevel=0.0))
+    # Central jagged void crown spike
+    _fp(k.cyl(0.11, 0.90, (0.0, 0.35, 0.10), "#0a0812", r2=0.01, rot=(10, 0, 0), sides=5, rough=0.35, bevel=0.0))
+
+    # Massive gaping crimson-black nightmare maw lined with gleaming razor fangs
+    my = -0.76
+    _fp(k.sphere(0.30, (0.0, my, 0.48), "#120206", scale=(1.45, 0.92, 0.55), rough=0.3))
+    for i in range(-5, 6):
+        tx = i * 0.064
+        curve = 0.010 * (i * i)
+        _fp(k.cyl(0.024, 0.15, (tx, my + 0.10 + curve, 0.58), "#f8fafc", r2=0.004, rot=(90, 0, 0), sides=6, emit=2.4, bevel=0.0))
+        _fp(k.cyl(0.022, 0.13, (tx, my - 0.11 + curve, 0.57), "#e2e8f0", r2=0.004, rot=(-90, 0, 0), sides=6, emit=2.2, bevel=0.0))
+
+    # Dramatic dark horror rim lighting (cold crimson under-glow + sharp violet back-rim — NEVER flat bright pink!)
+    lt_under = bpy.data.lights.new(k.name + "_rbunder", "POINT")
+    lt_under.energy = 1400.0
+    lt_under.color = (1.0, 0.12, 0.22)
+    lt_under.shadow_soft_size = 2.0
+    lob_u = bpy.data.objects.new(k.name + "_rbunder", lt_under)
+    bpy.context.scene.collection.objects.link(lob_u)
+    lob_u.parent = k.root
+    lob_u.location = (0.0, 5.0, 4.5)
+
+    lt_rim = bpy.data.lights.new(k.name + "_rbrim", "POINT")
+    lt_rim.energy = 2400.0
+    lt_rim.color = (0.55, 0.25, 1.0)
+    lob_r = bpy.data.objects.new(k.name + "_rbrim", lt_rim)
+    bpy.context.scene.collection.objects.link(lob_r)
+    lob_r.parent = k.root
+    lob_r.location = (0.0, -4.5, 9.5)
+    return holder
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -379,6 +671,10 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         opts = arg.split(":") if arg else []
         shadow_giant(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"),
                      smile="smile" in opts, frozen="frozen" in opts)
+    elif style == "tyrant":                          # "tyrant:idle", "tyrant:slam", "tyrant:walk", "tyrant:hit", "tyrant:down", "tyrant:unarmed"
+        tyrant(k, pose=(arg or "idle"))
+    elif style == "raid_boss":                       # "raid_boss", "raid_boss:reach"
+        raid_boss(k, pose=(arg or "idle"))
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

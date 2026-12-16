@@ -1,0 +1,12 @@
+{
+  "use": "sprawling aerial city skyline made of CC0 Kenney skyscrapers and glowing twilight streets for massive outside-the-city-bounds explosion zoom-outs (clean, zero horror giants)",
+  "look": "battlegrounds_neon",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-40, -40, 40, 40],
+  "regions": [
+    [[-120, -120, 120, 120], "concrete"]
+  ],
+  "lanes": [],
+  "spots": []
+}

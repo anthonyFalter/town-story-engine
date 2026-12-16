@@ -105,14 +105,24 @@ def _wrap(font, text, track_px, max_w):
 
 
 def _layout(img, text, style, baseline_px=None, scale=1.0):
-    """-> list of (line, x, baseline_y, font, track_px, stroke) and the last baseline."""
+    """-> list of (line, x, baseline_y, font, track_px, stroke) and the last baseline.
+    Auto-scales down single long words or wide lines so no caption ever overflows the left/right edges."""
     W, H = img.size
     st = STYLES[style]
     cap = st["cap"] * W * scale
     font = _font(style, round(cap * 4) / 4)
     track = st["track"] * font.size
     sw = max(1, int(round(st["stroke"] * W * scale)))
-    lines = _wrap(font, text, track, st["wrap"] * W)
+    max_w = min(st["wrap"], 0.86) * W
+    lines = _wrap(font, text, track, max_w)
+    widest = max((_advances(font, ln, track)[1] + sw * 2.5 for ln in lines), default=0.0)
+    if widest > max_w and widest > 0:
+        shrink = max_w / widest
+        cap = max(8.0, cap * shrink)
+        font = _font(style, round(cap * 4) / 4)
+        track = st["track"] * font.size
+        sw = max(1, int(round(sw * shrink)))
+        lines = _wrap(font, text, track, max_w)
     y = baseline_px if baseline_px is not None else st["base"] * H
     out = []
     for i, ln in enumerate(lines):

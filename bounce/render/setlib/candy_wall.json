@@ -1,0 +1,9 @@
+{
+  "use": "Maple Street cliffhanger: the candy shop is gone, replaced by an empty brick wall with glowing purple chalk 23 HOURS LEFT",
+  "look": "night",
+  "surface": "concrete",
+  "ambience": ["amb_night", 30],
+  "stage": [-16, -4.5, 16, 4.0],
+  "lanes": [],
+  "spots": []
+}

@@ -545,6 +545,26 @@ def build_beat(plan, i):
         elif verb == "shock":
             A.shock(a, t)
             reactions.append((t, a))
+        elif verb == "slash":
+            A.slash(a, t, lunge=d.get("lunge", 1.4), heavy=d.get("heavy", False), scene=S)
+            reactions.append((t, a))
+        elif verb == "parry":
+            A.parry(a, t, scene=S)
+            reactions.append((t, a))
+        elif verb == "sky_charge":
+            fire_at = at(d["fire_at"]) if "fire_at" in d else None
+            A.sky_charge(a, t, height=d.get("height", 16.0), hold=d.get("hold", 2.0), fire_at=fire_at, scene=S)
+            reactions.append((t, a))
+        elif verb == "knockback":
+            A.knockback(a, t, dx=d.get("dx", -6.0), dy=d.get("dy", -4.0), height=d.get("height", 4.0),
+                        dur=d.get("dur", 0.75), scene=S)
+            reactions.append((t, a))
+        elif verb == "combo_clash":
+            A.combo_clash(a, t, role=d.get("role", "attacker"), scene=S)
+            reactions.append((t, a))
+        elif verb == "combo_flurry":
+            A.combo_flurry(a, t, style=d.get("style", "katana"), scene=S)
+            reactions.append((t, a))
         elif verb == "wave":
             A.wave(a, t, side=d.get("side", "r"), face=d.get("face", "happy"))
         elif verb == "point":
@@ -913,6 +933,13 @@ def build_beat(plan, i):
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
+            if "sky_pan" in sh:
+                sp = sh["sky_pan"]
+                C.sky_pan(c, t, delay=float(sp[0]), dur=float(sp[1]), dz=float(sp[2]),
+                          el_delta=float(sp[3]) if len(sp) > 3 else -14.0)
+            if "zoom_out" in sh:
+                zo = sh["zoom_out"]
+                C.zoom_out(c, t, dur=float(zo[0]), dist_mult=float(zo[1]))
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
     return S

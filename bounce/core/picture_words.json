@@ -294,7 +294,8 @@
    ],
    "need": [
     "prop:swing",
-    "verb:swing"
+    "verb:swing",
+    "held:world_eater_blade"
    ]
   },
   {
@@ -952,7 +953,9 @@
     "set:maze_exit",
     "set:maze_aerial",
     "set:candy_wall",
-    "prop:maze_slab"
+    "prop:maze_slab",
+    "set:battlegrounds_city",
+    "set:dark_arena"
    ]
   },
   {

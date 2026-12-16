@@ -1,0 +1,458 @@
+{
+  "cast": {
+    "kai": "kai",
+    "mia": "mia",
+    "jax": "jax",
+    "dex": "dex",
+    "zoe": "zoe"
+  },
+  "highlights": {
+    "gold": ["mythic", "legendary", "s-rank", "crystal", "world-eater", "blade", "seal", "unlocked", "triple-question-mark", "stick", "part"],
+    "red": ["f-rank", "shattered", "broken", "jax", "vaporize", "stopped", "launched", "boss-tier", "portal", "shock"]
+  },
+  "banners": [
+    {"t0": 0.0, "t1": 3.2, "text": "F-RANK STICK vs MYTHIC BLADE", "style": "banner_gold"},
+    {"t0": 51.75, "t1": 55.25, "text": "F-RANK = SEALED ???", "style": "banner_gold"}
+  ],
+  "flashes": [
+    {"t": 0.34, "color": "#ffffff", "peak": 0.65, "half": 1.8},
+    {"t": 1.56, "color": "#fde047", "peak": 0.60, "half": 1.8},
+    {"t": 4.58, "color": "#ffffff", "peak": 0.78, "half": 2.2},
+    {"t": 8.97, "color": "#e0f2fe", "peak": 0.55, "half": 1.6},
+    {"t": 11.03, "color": "#fef08a", "peak": 0.65, "half": 2.0},
+    {"t": 12.93, "color": "#ffe4e6", "peak": 0.68, "half": 2.0},
+    {"t": 40.16, "color": "#ffffff", "peak": 0.72, "half": 2.0},
+    {"t": 43.36, "color": "#fff7ed", "peak": 0.88, "half": 2.6},
+    {"t": 46.52, "color": "#ffffff", "peak": 0.68, "half": 2.5},
+    {"t": 51.78, "color": "#fef08a", "peak": 0.62, "half": 2.8},
+    {"t": 59.35, "color": "#fef08a", "peak": 0.78, "half": 2.4},
+    {"t": 65.15, "color": "#ff1e56", "peak": 0.48, "half": 2.0},
+    {"t": 66.65, "color": "#ff1e56", "peak": 0.62, "half": 2.5},
+    {"t": 67.60, "color": "#ff1e56", "peak": 0.55, "half": 2.2}
+  ],
+  "beats": [
+    {
+      "text": "In this town, your weapon's rank decides if you live or lose. And my cracked F-Rank stick just shattered a Mythic blade.",
+      "set": "battlegrounds_city",
+      "look": "day",
+      "place": {
+        "kai": [4.4, -4.2, 55],
+        "jax": [-4.4, -4.2, -55]
+      },
+      "props": [
+        {"prop": "badge_mythic", "pos": [-3.0, -3.2, 6.8], "yaw": 0},
+        {"prop": "badge_f_rank", "pos": [3.0, -3.2, 6.7], "yaw": 0},
+        {"prop": "vfx_slash_crimson", "name": "clash_arc1", "pos": [-0.3, -2.9, 3.0], "yaw": -20, "scale": 1.1, "show": 0.22, "hide": 0.62},
+        {"prop": "vfx_slash_gold", "name": "clash_arc2", "pos": [0.2, -2.7, 3.3], "yaw": 140, "scale": 1.1, "show": 0.76, "hide": 1.15},
+        {"prop": "vfx_slash_crimson", "name": "air_clash_arc", "pos": [0.0, -2.6, 6.0], "yaw": 30, "scale": 1.25, "show": 1.44, "hide": 1.90},
+        {"prop": "vfx_ground_debris", "name": "slam_debris", "pos": [0.0, -3.2, 0.0], "yaw": 0, "scale": 1.1, "show": 1.92, "hide": 2.75},
+        {"prop": "vfx_slash_gold", "name": "shatter_arc", "pos": [0.0, -2.8, 3.1], "yaw": -35, "scale": 1.3, "show": "w18", "hide": "w21"},
+        {"prop": "vfx_sword_shatter", "name": "mythic_shatter", "pos": [-1.8, -3.0, 3.2], "yaw": 0, "scale": 1.1, "show": "w18"}
+      ],
+      "frames": [
+        {"name": "hook_duel", "pos": [-0.2, -3.2, 0.0], "size": [11.5, 5.5, 7.6]},
+        {"name": "hook_air", "pos": [0.0, -2.8, 1.0], "size": [10.5, 5.5, 8.8]}
+      ],
+      "do": [
+        {"who": "kai", "do": "hold", "item": "wooden_stick", "at": 0, "until": 5.9},
+        {"who": "kai", "do": "face", "face": "angry", "at": 0},
+        {"who": "kai", "do": "combo_clash", "role": "defender", "at": 0.10},
+        {"who": "kai", "do": "turn", "yaw": 12, "at": 2.45},
+        {"who": "kai", "do": "face", "face": "smug", "at": "w12"},
+        {"who": "kai", "do": "turn", "yaw": 50, "at": "w15"},
+        {"who": "kai", "do": "parry", "at": "w15"},
+        {"who": "kai", "do": "slash", "lunge": 1.5, "heavy": true, "at": "w18"},
+        {"who": "jax", "do": "hold", "item": "mythic_greatsword", "at": 0, "until": 4.65},
+        {"who": "jax", "do": "face", "face": "evil", "at": 0},
+        {"who": "jax", "do": "combo_clash", "role": "attacker", "at": 0.10},
+        {"who": "jax", "do": "slash", "lunge": 1.6, "heavy": true, "at": "w15"},
+        {"who": "jax", "do": "face", "face": "shock", "at": "w18"},
+        {"who": "jax", "do": "knockback", "dx": -3.2, "dy": -1.8, "height": 2.6, "dur": 0.65, "at": "w18"}
+      ],
+      "shots": [
+        {"at": 0, "on": "prop:hook_duel", "size": "medium", "height": "ground", "az": 12, "dutch": -6, "move": "push", "amount": 0.28, "punch": 0.34, "shake": [0.30, 0.60]},
+        {"at": 0.90, "on": "prop:hook_air", "size": "medium", "height": "ground", "az": -18, "dutch": 7, "move": "pull", "amount": 0.22, "kick": 1.56, "shake": [1.52, 2.15]},
+        {"at": 2.60, "on": "kai", "size": "medium", "height": "chest", "az": -12, "dutch": -4, "follow": true, "move": "push", "amount": 0.22},
+        {"at": "w16", "on": "prop:hook_duel", "size": "wide", "height": "ground", "az": 16, "dutch": 8, "move": "pull", "amount": 0.28, "kick": "w18", "shake": ["w18", "w20+0.35"]}
+      ],
+      "life": [2, 1],
+      "sfx": [["thud", 0.34, 1.0], ["whoosh", 0.85, 0.90], ["thud", 1.56, 1.0], ["thud", 1.95, 0.95], ["whoosh", "w15", 0.85], ["thud", "w18", 1.0], ["sparkle", "w18+0.05", 0.90]]
+    },
+    {
+      "text": "Every player awakens one weapon at the plaza crystal. S-Rank lightning katana. Legendary dragon axe. Mythic plasma greatsword.",
+      "set": "battlegrounds_city",
+      "look": "day",
+      "place": {
+        "dex": [-10.5, -1.5, -12],
+        "zoe": [0.0, 0.2, 0],
+        "jax": [10.5, -1.5, 12]
+      },
+      "props": [
+        {"prop": "awakening_crystal", "name": "crystal", "pos": [0.0, -7.5, 0.0], "yaw": 0},
+        {"prop": "badge_s_rank", "pos": [-9.5, 1.0, 6.6], "yaw": 0},
+        {"prop": "badge_legendary", "pos": [0.0, 2.8, 6.8], "yaw": 0},
+        {"prop": "badge_mythic", "pos": [9.5, 1.0, 6.8], "yaw": 0},
+        {"prop": "vfx_slash_cyan", "name": "katana_arc1", "pos": [-8.8, 0.4, 3.0], "yaw": -25, "scale": 1.1, "show": "w9+0.12", "hide": "w12"},
+        {"prop": "vfx_slash_cyan", "name": "katana_arc2", "pos": [-11.2, 2.0, 3.2], "yaw": 120, "scale": 1.15, "show": "w9+0.46", "hide": "w12"},
+        {"prop": "vfx_slash_gold", "name": "axe_arc", "pos": [0.0, 3.2, 2.4], "yaw": 10, "scale": 1.2, "show": "w12+0.64", "hide": "w15"},
+        {"prop": "vfx_ground_debris", "name": "axe_debris", "pos": [0.0, 3.6, 0.0], "yaw": 0, "scale": 1.25, "show": "w12+0.70", "hide": "w16"},
+        {"prop": "vfx_slash_crimson", "name": "claymore_arc", "pos": [9.8, 0.8, 3.0], "yaw": 35, "scale": 1.25, "show": "w15+0.14"},
+        {"prop": "vfx_ground_debris", "name": "claymore_debris", "pos": [9.5, 2.2, 0.0], "yaw": 0, "scale": 1.35, "show": "w15+0.92"}
+      ],
+      "do": [
+        {"who": "dex", "do": "hold", "item": "lightning_katana", "at": 0, "until": 7.4},
+        {"who": "dex", "do": "face", "face": "grin", "at": 0},
+        {"who": "dex", "do": "combo_flurry", "style": "katana", "at": "w9"},
+        {"who": "zoe", "do": "hold", "item": "dragon_axe", "at": 0, "until": 7.4},
+        {"who": "zoe", "do": "face", "face": "smug", "at": 0},
+        {"who": "zoe", "do": "combo_flurry", "style": "axe", "at": "w12"},
+        {"who": "jax", "do": "hold", "item": "mythic_greatsword", "at": 0, "until": 7.4},
+        {"who": "jax", "do": "face", "face": "evil", "at": 0},
+        {"who": "jax", "do": "combo_flurry", "style": "claymore", "at": "w15"}
+      ],
+      "shots": [
+        {"at": 0, "on": "prop:crystal", "size": "wide", "height": "high", "az": 20, "move": "orbit"},
+        {"at": "w9", "on": "dex", "size": "medium", "height": "chest", "az": 16, "dutch": -7, "follow": true, "move": "push", "amount": 0.25, "punch": "w9+0.16", "kick": "w9+0.50"},
+        {"at": "w12", "on": "zoe", "size": "medium", "height": "ground", "az": -18, "dutch": 8, "follow": true, "move": "pull", "amount": 0.22, "kick": "w12+0.72", "shake": ["w12+0.70", "w14+0.35"]},
+        {"at": "w15", "on": "jax", "size": "medium", "height": "ground", "az": 20, "dutch": -8, "follow": true, "move": "push", "amount": 0.26, "kick": "w15+0.94", "shake": ["w15+0.90", "w17+0.35"]}
+      ],
+      "life": [2, 1],
+      "sfx": [["sparkle", 0.2, 0.70], ["whoosh", "w9+0.12", 0.95], ["whoosh", "w9+0.46", 0.90], ["thud", "w12+0.72", 1.0], ["whoosh", "w15+0.14", 0.95], ["thud", "w15+0.94", 1.0]]
+    },
+    {
+      "text": "When I touched the crystal, the sky didn't even glow. All I pulled was a broken wooden stick, the only F-Rank in the entire city.",
+      "set": "battlegrounds_city",
+      "look": "dusk",
+      "place": {
+        "kai": [-5.2, -5.8, -16],
+        "jax": [-10.0, 3.0, -24],
+        "dex": [9.5, 3.0, 24],
+        "zoe": [12.5, 4.8, 22]
+      },
+      "props": [
+        {"prop": "awakening_crystal", "name": "crystal", "pos": [1.8, -7.8, 0.0], "yaw": 0},
+        {"prop": "badge_f_rank", "pos": [-3.0, -5.2, 6.4], "yaw": 0, "show": "w10"},
+        {"prop": "badge_mythic", "pos": [-7.0, 2.5, 6.5], "yaw": 0},
+        {"prop": "badge_s_rank", "pos": [6.5, 2.5, 6.4], "yaw": 0}
+      ],
+      "do": [
+        {"who": "kai", "do": "face", "face": "worried", "at": 0},
+        {"who": "kai", "do": "walk", "to": [-2.8, -4.5], "at": 0},
+        {"who": "kai", "do": "point", "xy": [1.8, -7.8], "at": "w3"},
+        {"who": "kai", "do": "turn", "yaw": 0, "at": "w9"},
+        {"who": "kai", "do": "hold", "item": "wooden_stick", "at": "w10", "until": 6.7},
+        {"who": "kai", "do": "shock", "at": "w10"},
+        {"who": "kai", "do": "face", "face": "sad", "at": "w10"},
+        {"who": "kai", "do": "backwards", "dist": 1.4, "dur": 0.8, "at": "w12"},
+        {"who": "kai", "do": "face", "face": "teary", "at": "w18"},
+        {"who": "jax", "do": "walk", "to": [-7.0, 2.5], "at": "w10"},
+        {"who": "jax", "do": "face", "face": "evil", "at": "w10"},
+        {"who": "jax", "do": "point", "xy": [-3.0, -5.2], "at": "w14"},
+        {"who": "dex", "do": "walk", "to": [6.5, 2.5], "at": "w10"},
+        {"who": "dex", "do": "turn", "yaw": 12, "at": "w14"},
+        {"who": "dex", "do": "face", "face": "grin", "at": "w10"},
+        {"who": "dex", "do": "hop", "at": "w16"},
+        {"who": "zoe", "do": "face", "face": "smug", "at": "w10"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["kai", "prop:crystal"], "size": "medium", "height": "chest", "az": 14, "move": "push", "amount": 0.20},
+        {"at": "w10", "on": "kai", "size": "medium", "height": "chest", "az": -14, "follow": true, "move": "pull", "amount": 0.22},
+        {"at": "w16", "on": ["jax", "dex"], "size": "wide", "height": "chest", "az": 12, "move": "orbit"},
+        {"at": "w21", "on": "kai", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.18}
+      ],
+      "life": [2, 1],
+      "sfx": [["whoosh", 0.2, 0.55], ["thud", "w10", 0.80]]
+    },
+    {
+      "text": "Buried in the stats was one weird line: 'Absorbs damage.' Everyone laughed, why would a stick absorb anything if it breaks in one hit?",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "kai": [-3.5, 0.5, -18],
+        "jax": [4.5, 1.5, 22],
+        "dex": [9.5, -1.5, 24],
+        "zoe": [14.0, 1.5, 32]
+      },
+      "props": [
+        {"prop": "badge_f_absorb", "name": "stat_panel", "pos": [-3.5, 0.7, 6.2], "yaw": 0},
+        {"prop": "badge_mythic", "pos": [4.5, 1.5, 6.5], "yaw": 0}
+      ],
+      "frames": [
+        {"name": "stick_stats", "pos": [-3.5, 0.7, 4.4], "size": [5.5, 3.2, 6.4]}
+      ],
+      "do": [
+        {"who": "kai", "do": "hold", "item": "wooden_stick", "at": 0, "until": 7.0},
+        {"who": "kai", "do": "face", "face": "worried", "at": 0},
+        {"who": "kai", "do": "look", "turn": 20, "nod": true, "at": "w4"},
+        {"who": "jax", "do": "face", "face": "grin", "at": "w10"},
+        {"who": "jax", "do": "hop", "at": "w11"},
+        {"who": "jax", "do": "point", "xy": [-3.5, 0.5], "at": "w12"},
+        {"who": "dex", "do": "face", "face": "smug", "at": "w10"},
+        {"who": "dex", "do": "wave", "side": "r", "at": "w12"},
+        {"who": "zoe", "do": "face", "face": "evil", "at": "w10"}
+      ],
+      "shots": [
+        {"at": 0, "on": "prop:stick_stats", "size": "close", "height": "chest", "az": 10, "move": "push", "amount": 0.22},
+        {"at": "w7", "on": "prop:stick_stats", "size": "medium", "height": "chest", "az": -12, "move": "orbit"},
+        {"at": "w11", "on": ["jax", "dex"], "size": "medium", "height": "chest", "az": -16, "move": "push", "amount": 0.20},
+        {"at": "w18", "on": "kai", "size": "close", "height": "chest", "az": 14, "move": "pull", "amount": 0.18}
+      ],
+      "life": [2, 1],
+      "sfx": [["sparkle", 0.3, 0.65], ["whoosh", "w11", 0.70]]
+    },
+    {
+      "text": "Then Jax, the server's number-one Mythic champion, cornered my best friend Mia in the battlegrounds, just to steal her S-Rank blade.",
+      "set": "school_front",
+      "look": "dusk",
+      "place": {
+        "jax": [-8.0, -7.5, -24],
+        "mia": [2.2, -5.0, 22]
+      },
+      "props": [
+        {"prop": "badge_mythic", "pos": [-3.8, -2.5, 6.6], "yaw": 0},
+        {"prop": "badge_s_rank", "pos": [4.2, -2.5, 6.4], "yaw": 0},
+        {"prop": "vfx_slash_crimson", "name": "corner_slash", "pos": [-2.4, -2.5, 2.8], "yaw": -70, "scale": 1.2, "show": "w6+0.04", "hide": "w11"},
+        {"prop": "vfx_ground_debris", "name": "corner_debris", "pos": [-2.2, -2.5, 0.0], "yaw": 0, "scale": 1.15, "show": "w6+0.08", "hide": "w12"}
+      ],
+      "do": [
+        {"who": "jax", "do": "hold", "item": "mythic_greatsword", "at": 0, "until": 6.9},
+        {"who": "jax", "do": "face", "face": "evil", "at": 0},
+        {"who": "jax", "do": "run", "to": [-3.8, -2.5], "at": 0},
+        {"who": "jax", "do": "slash", "lunge": 1.2, "heavy": true, "at": "w6"},
+        {"who": "jax", "do": "turn", "yaw": -20, "at": "w10"},
+        {"who": "mia", "do": "hold", "item": "lightning_katana", "at": 0, "until": 6.9},
+        {"who": "mia", "do": "face", "face": "terror", "at": 0},
+        {"who": "mia", "do": "walk", "to": [4.2, -2.5], "at": "w3"},
+        {"who": "mia", "do": "parry", "at": "w6"},
+        {"who": "mia", "do": "turn", "yaw": 18, "at": "w9"},
+        {"who": "mia", "do": "shock", "at": "w11"},
+        {"who": "mia", "do": "face", "face": "cry", "at": "w12"}
+      ],
+      "shots": [
+        {"at": 0, "on": "jax", "size": "medium", "height": "ground", "az": -18, "dutch": -6, "follow": true, "move": "push", "amount": 0.24},
+        {"at": "w6", "on": ["jax", "mia"], "size": "wide", "height": "ground", "az": 16, "dutch": 5, "move": "orbit", "kick": "w6+0.06", "shake": ["w6+0.06", "w8"]},
+        {"at": "w14", "on": "mia", "size": "close", "height": "chest", "az": -14, "move": "push", "amount": 0.20}
+      ],
+      "life": [0, 1],
+      "sfx": [["thud", 0.15, 0.85], ["whoosh", "w6", 0.95], ["thud", "w6+0.08", 0.90], ["whoosh", "w14", 0.65]]
+    },
+    {
+      "text": "I stepped in front of her with my wooden stick. Jax grinned and charged his strongest Mythic slash, enough energy to vaporize the whole plaza.",
+      "set": "battlegrounds_city",
+      "look": "dusk",
+      "place": {
+        "kai": [4.0, -10.0, 16],
+        "mia": [6.8, -6.5, 18],
+        "jax": [-5.2, -4.8, -52]
+      },
+      "props": [
+        {"prop": "badge_f_rank", "pos": [0.8, -4.5, 6.4], "yaw": 0, "show": "w4"},
+        {"prop": "badge_mythic", "pos": [-5.2, -4.8, 30.8], "yaw": 0, "show": "w14"},
+        {"prop": "vfx_ground_debris", "name": "launch_debris", "pos": [-5.2, -4.8, 0.0], "yaw": 0, "scale": 1.35, "show": "w10+0.18", "hide": "w15"},
+        {"prop": "vfx_charge_orb", "pos": [-5.2, -4.8, 32.2], "yaw": 0, "show": "w14", "hide": "w21"},
+        {"prop": "vfx_slash_crimson", "name": "sky_fire_arc", "pos": [-4.2, -4.0, 26.8], "yaw": -75, "scale": 1.35, "show": "w21+0.06"},
+        {"prop": "vfx_sky_beam", "name": "sky_beam", "pos": [-3.2, -3.6, 26.2], "yaw": -75, "show": "w21+0.12",
+         "path": [[0.0, -3.2, -3.6, -75, 26.2, -55], [7.5, -3.2, -3.6, -75, 26.2, -55]]}
+      ],
+      "frames": [
+        {"name": "ground_jax", "pos": [-5.2, -4.8, 0.0], "size": [5.5, 4.5, 5.8]},
+        {"name": "sky_charge_cam", "pos": [-5.2, -4.8, 25.0], "size": [7.5, 5.5, 9.5]},
+        {"name": "sky_fire_cam", "pos": [-2.2, -4.0, 21.0], "size": [14.0, 8.0, 15.0]}
+      ],
+      "do": [
+        {"who": "kai", "do": "hold", "item": "wooden_stick", "at": 0, "until": 7.1},
+        {"who": "kai", "do": "run", "to": [0.8, -4.5], "at": 0},
+        {"who": "kai", "do": "parry", "at": "w6"},
+        {"who": "kai", "do": "turn", "yaw": 16, "at": "w8"},
+        {"who": "kai", "do": "face", "face": "angry", "at": 0},
+        {"who": "mia", "do": "face", "face": "worried", "at": 0},
+        {"who": "jax", "do": "hold", "item": "mythic_greatsword", "at": 0, "until": 7.1},
+        {"who": "jax", "do": "face", "face": "evil", "at": 0},
+        {"who": "jax", "do": "sky_charge", "height": 24.0, "fire_at": "w21", "at": "w10"}
+      ],
+      "shots": [
+        {"at": 0, "on": "kai", "size": "medium", "height": "ground", "az": 16, "dutch": -4, "follow": true, "move": "push", "amount": 0.24},
+        {"at": "w9", "on": "prop:ground_jax", "size": "medium", "height": "ground", "az": 22, "move": "hold", "sky_pan": [0.85, 0.55, 24.0, -14.0], "kick": "w10+0.18"},
+        {"at": "w15", "on": "prop:sky_charge_cam", "size": "medium", "height": "ground", "az": 18, "dutch": 6, "move": "push", "amount": 0.28},
+        {"at": "w20", "on": "prop:sky_fire_cam", "size": "wide", "height": "chest", "az": -12, "dutch": -8, "move": "pull", "amount": 0.26, "kick": "w21+0.12", "shake": ["w21+0.12", "w21+0.90"]}
+      ],
+      "life": [0, 0],
+      "sfx": [["whoosh", 0.1, 0.80], ["thud", "w10+0.18", 1.0], ["sparkle", "w14", 0.90], ["whoosh", "w21+0.06", 0.95], ["thud", "w21+0.12", 1.0]]
+    },
+    {
+      "text": "Everyone covered their eyes.",
+      "set": "battlegrounds_city",
+      "look": "dusk",
+      "place": {
+        "dex": [-4.5, 1.5, -14],
+        "zoe": [0.0, 2.0, 0],
+        "mia": [4.5, 1.5, 14]
+      },
+      "do": [
+        {"who": "dex", "do": "face", "face": "terror", "at": 0},
+        {"who": "dex", "do": "shock", "at": 0},
+        {"who": "zoe", "do": "face", "face": "scream", "at": 0},
+        {"who": "zoe", "do": "backwards", "dist": 1.6, "dur": 0.8, "at": 0},
+        {"who": "mia", "do": "face", "face": "terror", "at": 0},
+        {"who": "mia", "do": "shock", "at": 0}
+      ],
+      "shots": [
+        {"at": 0, "on": ["dex", "zoe", "mia"], "size": "wide", "height": "chest", "az": 10, "dutch": 5, "move": "push", "amount": 0.24, "shake": [0.35, 1.45]}
+      ],
+      "life": [0, 0],
+      "sfx": []
+    },
+    {
+      "text": "The beam hit my stick dead-on,",
+      "set": "battlegrounds_aerial",
+      "look": "battlegrounds_neon",
+      "place": {},
+      "props": [
+        {"prop": "vfx_nuke_explosion", "name": "nuke", "pos": [0.0, 0.0, 0.0], "yaw": 0, "scale": 1.0}
+      ],
+      "frames": [
+        {"name": "city_blast_close", "pos": [0.0, 0.0, 18.0], "size": [44.0, 36.0, 48.0]},
+        {"name": "city_blast", "pos": [0.0, 0.0, 32.0], "size": [72.0, 60.0, 82.0]}
+      ],
+      "do": [],
+      "shots": [
+        {"at": 0, "on": "prop:city_blast_close", "size": "medium", "height": "chest", "az": 24, "move": "hold", "zoom_out": [1.40, 1.85], "shake": [0.0, 1.35]},
+        {"at": 1.45, "on": "prop:city_blast", "size": "medium", "height": "chest", "az": -28, "move": "hold", "zoom_out": [1.80, 2.35], "shake": [1.45, 2.35]}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", 0.03, 1.0], ["whoosh", 0.28, 0.95], ["thud", 0.65, 0.90]]
+    },
+    {
+      "text": "and stopped. It didn't break. The wood cracked open... and drank the entire attack.",
+      "set": "dark_arena",
+      "look": "mono_fog",
+      "place": {
+        "kai": [3.2, -1.5, 0],
+        "jax": [-6.5, -1.5, -28]
+      },
+      "props": [
+        {"prop": "vfx_energy_blast", "name": "energy_beam", "pos": [-4.8, -1.5, 2.9], "yaw": -90},
+        {"prop": "vfx_absorb_vortex", "name": "vortex", "pos": [1.8, -1.5, 3.0], "yaw": 90, "show": "w5"},
+        {"prop": "badge_f_rank", "pos": [3.2, -1.5, 6.4], "yaw": 0}
+      ],
+      "frames": [
+        {"name": "absorb_focus", "pos": [2.2, -1.5, 3.4], "size": [6.0, 3.8, 5.2]}
+      ],
+      "do": [
+        {"who": "kai", "do": "hold", "item": "wooden_stick_cracked", "at": 0, "until": 5.3},
+        {"who": "kai", "do": "parry", "at": 0},
+        {"who": "kai", "do": "face", "face": "angry", "at": 0},
+        {"who": "kai", "do": "face", "face": "smug", "at": "w7"},
+        {"who": "jax", "do": "hold", "item": "mythic_greatsword", "at": 0, "until": 5.3},
+        {"who": "jax", "do": "shock", "at": "w1"},
+        {"who": "jax", "do": "face", "face": "shock", "at": "w1"}
+      ],
+      "shots": [
+        {"at": 0, "on": "prop:absorb_focus", "size": "close", "height": "chest", "az": 16, "dutch": 6, "move": "orbit", "shake": [0.0, 0.55]},
+        {"at": "w5", "on": "kai", "size": "close", "height": "chest", "az": -14, "move": "push", "amount": 0.24}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", 0.05, 1.0], ["sparkle", "w7", 0.90], ["whoosh", "w10", 0.85]]
+    },
+    {
+      "text": "F-Rank wasn't a rank, it was a seal. Absorbing a Mythic hit unlocked its true form: a triple-question-mark World-Eater Blade. With one swing, I launched Jax straight through the plaza wall.",
+      "set": "dark_arena",
+      "look": "dusk",
+      "place": {
+        "kai": [4.2, -1.0, 22],
+        "jax": [-4.2, -4.0, 0]
+      },
+      "props": [
+        {"prop": "badge_unknown", "name": "unknown_badge", "pos": [4.2, -1.0, 6.7], "yaw": 0},
+        {"prop": "vfx_slash_gold", "name": "world_eater_arc", "pos": [0.2, -2.5, 3.0], "yaw": -25, "scale": 1.45, "show": "w22"},
+        {"prop": "vfx_ground_debris", "name": "swing_debris", "pos": [-2.0, -3.5, 0.0], "yaw": 0, "scale": 1.35, "show": "w23"},
+        {"prop": "vfx_ground_debris", "name": "wall_debris", "pos": [-10.5, -11.0, 0.0], "yaw": 0, "scale": 1.5, "show": "w27"},
+        {"prop": "vfx_impact_dust", "pos": [-10.5, -11.0, 0.0], "yaw": 0, "show": "w27"}
+      ],
+      "frames": [
+        {"name": "launch_clash", "pos": [-2.5, -4.5, 3.6], "size": [14.0, 7.5, 7.5]}
+      ],
+      "do": [
+        {"who": "kai", "do": "hold", "item": "world_eater_blade", "at": 0, "until": 10.5},
+        {"who": "kai", "do": "face", "face": "smug", "at": 0},
+        {"who": "kai", "do": "face", "face": "evil", "at": "w17"},
+        {"who": "kai", "do": "run", "to": [1.5, -2.0], "at": "w20"},
+        {"who": "kai", "do": "turn", "yaw": 20, "at": "w22"},
+        {"who": "kai", "do": "slash", "lunge": 2.0, "heavy": true, "at": "w22"},
+        {"who": "jax", "do": "face", "face": "terror", "at": 0},
+        {"who": "jax", "do": "shock", "at": "w20"},
+        {"who": "jax", "do": "face", "face": "pain", "at": "w23"},
+        {"who": "jax", "do": "knockback", "dx": -7.5, "dy": -7.5, "height": 5.5, "dur": 0.90, "at": "w23"}
+      ],
+      "shots": [
+        {"at": 0, "on": "kai", "size": "medium", "height": "ground", "az": -18, "move": "orbit"},
+        {"at": "w6", "on": "prop:unknown_badge", "size": "close", "height": "chest", "az": 12, "move": "pull", "amount": 0.22},
+        {"at": "w12", "on": "kai", "size": "medium", "height": "ground", "az": 20, "dutch": -5, "move": "push", "amount": 0.24},
+        {"at": "w17", "on": "kai", "size": "close", "height": "chest", "az": 18, "dutch": 6, "move": "push", "amount": 0.26},
+        {"at": "w19", "on": "jax", "size": "close", "height": "chest", "az": 12, "move": "push", "amount": 0.24},
+        {"at": "w21", "on": "prop:launch_clash", "size": "wide", "height": "ground", "az": 12, "dutch": -7, "move": "pull", "amount": 0.28, "kick": "w22+0.08", "shake": ["w22+0.08", "w28"]},
+        {"at": "w27", "on": "prop:launch_clash", "size": "medium", "height": "ground", "az": -18, "move": "push", "amount": 0.22}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", 0.05, 1.0], ["sparkle", 0.25, 0.90], ["whoosh", "w22", 1.0], ["thud", "w23", 1.0], ["thud", "w27", 1.0]]
+    },
+    {
+      "text": "The whole server froze in shock... until the neon sky tore open, and a giant Boss-Tier portal locked straight onto my blade. Comment STICK for Part 2!",
+      "set": "battlegrounds_city",
+      "look": "arena_dark",
+      "place": {
+        "kai": [0.0, -5.5, 14],
+        "dex": [-8.8, 3.8, -18],
+        "zoe": [8.0, 4.0, 18],
+        "mia": [-3.0, 4.8, -10]
+      },
+      "turkeys": [
+        {
+          "id": "sky_boss",
+          "style": "raid_boss:reach",
+          "at": [0.0, -31.0, 0],
+          "z": 22.0,
+          "scale": 3.8,
+          "show": "w15",
+          "walk": [["w15", 0.0, -25.5]],
+          "speed": 5.5,
+          "z_keys": [["w15", 22.0], ["w16+0.80", 6.0]],
+          "scale_keys": [["w15", 0.28], ["w16+0.75", 1.0]],
+          "hover": 0.35
+        }
+      ],
+      "props": [
+        {"prop": "vfx_sky_rift", "name": "sky_rift", "pos": [0.0, -30.0, 28.0], "yaw": 0, "scale": 1.35, "show": "w9", "hide": "w12+0.35"},
+        {"prop": "sky_raid_portal", "name": "portal", "pos": [0.0, -32.0, 28.0], "yaw": 0, "scale": 2.15, "show": "w12"},
+        {"prop": "badge_unknown", "pos": [0.0, -1.5, 6.7], "yaw": 0}
+      ],
+      "frames": [
+        {"name": "sky_rift_focus", "pos": [0.0, -30.0, 18.0], "size": [22.0, 10.0, 22.0]},
+        {"name": "boss_portal", "pos": [0.0, -26.0, 26.0], "size": [34.0, 14.0, 32.0]},
+        {"name": "boss_face", "pos": [0.0, -25.0, 32.0], "size": [16.0, 8.0, 14.0]}
+      ],
+      "do": [
+        {"who": "kai", "do": "hold", "item": "world_eater_blade", "at": 0, "until": 12.4},
+        {"who": "kai", "do": "face", "face": "shock", "at": 0},
+        {"who": "kai", "do": "walk", "to": [0.0, -1.5], "at": "w17"},
+        {"who": "kai", "do": "face", "face": "angry", "at": "w19"},
+        {"who": "dex", "do": "face", "face": "shock", "at": 0},
+        {"who": "dex", "do": "shock", "at": 0},
+        {"who": "zoe", "do": "face", "face": "terror", "at": 0},
+        {"who": "zoe", "do": "backwards", "dist": 1.6, "dur": 0.9, "at": "w2"},
+        {"who": "mia", "do": "face", "face": "terror", "at": 0},
+        {"who": "mia", "do": "shock", "at": 0}
+      ],
+      "shots": [
+        {"at": 0, "on": ["dex", "mia", "zoe"], "size": "wide", "height": "chest", "az": 10, "move": "pull", "amount": 0.22},
+        {"at": "w6", "on": "prop:boss_portal", "size": "wide", "height": "ground", "az": 14, "move": "push", "amount": 0.20, "shake": ["w9", "w11+0.25"]},
+        {"at": "w11+0.30", "on": "prop:sky_rift_focus", "size": "medium", "height": "ground", "az": -12, "dutch": 5, "move": "push", "amount": 0.28, "shake": ["w11+0.30", "w12"]},
+        {"at": "w12", "on": "prop:boss_portal", "size": "wide", "height": "ground", "az": -14, "dutch": -4, "move": "orbit", "shake": ["w12", "w16+1.4"]},
+        {"at": "w17", "on": "kai", "size": "close", "height": "chest", "az": -16, "follow": true, "move": "push", "amount": 0.24},
+        {"at": "w22", "on": "prop:boss_face", "size": "medium", "height": "ground", "az": 0, "dutch": 2, "crash": true, "crash_amount": 0.40, "shake": ["w22", "w26+0.5"]}
+      ],
+      "life": [0, 0],
+      "sfx": [["whoosh", "w6", 0.70], ["sparkle", "w9", 0.95], ["thud", "w10", 0.95], ["thud", "w12", 1.0], ["whoosh", "w16+0.15", 0.95], ["thud", "w16+0.80", 1.0], ["sparkle", "w17", 0.85], ["thud", "w22", 1.0]]
+    }
+  ]
+}

@@ -520,3 +520,338 @@ def loop(a, t0, t1, kind="scrub", scene=None):
         a.move(tt, 2 * F, {"torso.roll": 0, "head.tilt": 0})
         return t1
     raise ValueError(kind)
+
+
+# ------------------------------------------------------------------ Moon Animator-style anime combat moves
+
+def slash(a, t, lunge=1.4, heavy=False, scene=None):
+    """Snappy Moon Animator sword slash: 3-fr coil wind-up -> 1.5-fr explosive diagonal strike + lunge -> hit-stop -> settle."""
+    t_wind = max(0.0, t - 4.0 * F)
+    z0 = a.value("root.z", t_wind)
+    x0, y0 = a.value("root.x", t_wind), a.value("root.y", t_wind)
+    yaw = math.radians(a.value("root.yaw", t_wind))
+    fx, fy = -math.sin(yaw), math.cos(yaw)
+    # 1. Coil anticipation
+    a.move(t_wind, 2.5 * F, {
+        "root.z": z0 - (0.35 if heavy else 0.24),
+        "torso.twist": -40.0, "torso.pitch": -14.0, "torso.roll": -8.0,
+        "rarm.swing": 168.0, "rarm.raise": -26.0, "rarm.twist": -25.0,
+        "larm.swing": 72.0, "larm.raise": 12.0, "larm.twist": 36.0,
+        "lleg.swing": -22.0, "rleg.swing": 24.0,
+        "head.turn": 22.0, "head.nod": -8.0,
+    }, ease="out")
+    # 2. Explosive 1.5-frame snap strike + forward lunge
+    a.move(t, 1.5 * F, {
+        "root.x": x0 + fx * lunge, "root.y": y0 + fy * lunge,
+        "root.z": z0 - 0.12,
+        "torso.twist": 44.0, "torso.pitch": 26.0 if heavy else 18.0, "torso.roll": 10.0,
+        "rarm.swing": 34.0, "rarm.raise": 14.0, "rarm.twist": 58.0,
+        "larm.swing": -28.0, "larm.raise": 24.0, "larm.twist": -18.0,
+        "lleg.swing": 34.0, "rleg.swing": -30.0,
+        "head.turn": -18.0, "head.nod": 10.0,
+    }, ease="out")
+    if scene is not None:
+        hx, hy = x0 + fx * (lunge + 1.2), y0 + fy * (lunge + 1.2)
+        scene.effect(t + 1.5 * F, "impact", pos=(hx, hy, z0 + 2.8), radius=2.4 if heavy else 1.8, style="burst")
+        scene.effect(t + 1.5 * F, "dust", pos=(x0 + fx * lunge, y0 + fy * lunge, z0), n=6, spread=1.8)
+    # 3. Hit-stop hold (5 fr), then crisp settle into combat stance
+    t_settle = t + 7.0 * F
+    a.move(t_settle, 4.0 * F, {
+        "root.z": z0,
+        "torso.twist": 8.0, "torso.pitch": 6.0, "torso.roll": 0.0,
+        "rarm.swing": 88.0, "rarm.raise": -4.0, "rarm.twist": 0.0,
+        "larm.swing": 18.0, "larm.raise": 8.0, "larm.twist": 0.0,
+        "lleg.swing": 8.0, "rleg.swing": -8.0,
+        "head.turn": 0.0, "head.nod": 0.0,
+    }, ease="smooth")
+    return t_settle + 4.0 * F
+
+
+def parry(a, t, scene=None):
+    """Low wide anime guard/parry brace: weapon whips diagonally across chest with crisp recoil & impact burst."""
+    t_prep = max(0.0, t - 2.0 * F)
+    z0 = a.value("root.z", t_prep)
+    x0, y0 = a.value("root.x", t_prep), a.value("root.y", t_prep)
+    a.move(t_prep, 2.0 * F, {
+        "root.z": z0 - 0.36,
+        "torso.pitch": -16.0, "torso.twist": 26.0, "torso.roll": -8.0,
+        "rarm.swing": 124.0, "rarm.raise": -10.0, "rarm.twist": 48.0,
+        "larm.swing": 78.0, "larm.raise": 16.0, "larm.twist": 24.0,
+        "lleg.swing": 28.0, "rleg.swing": -28.0,
+        "head.turn": -12.0, "head.nod": 6.0,
+    }, ease="out")
+    if scene is not None:
+        scene.effect(t, "impact", pos=(x0, y0 + 0.8, z0 + 3.0), radius=2.2, style="burst")
+        scene.effect(t, "dust", pos=(x0, y0, z0), n=7, spread=2.2)
+    # Sharp recoil dip on contact, then hold strong
+    a.move(t + 1.5 * F, 2.5 * F, {
+        "root.z": z0 - 0.48, "torso.pitch": -22.0,
+    }, ease="out")
+    a.move(t + 5.0 * F, 4.0 * F, {
+        "root.z": z0 - 0.22, "torso.pitch": -8.0,
+    }, ease="smooth")
+    return t + 9.0 * F
+
+
+def sky_charge(a, t, height=24.0, hold=2.0, fire_at=None, scene=None):
+    """Exact unsprung sky-launch leap -> steady mid-air two-handed overhead sword charge -> violent downward beam-fire slash!
+    Uses jump._zch(a) (exact unsprung vertical channel) so the character launches cleanly & NEVER wobbles/dances!"""
+    import jump as J
+    zch = J._zch(a)
+    x0, y0 = a.value("root.x", t), a.value("root.y", t)
+    # 1. Deep crouch anticipation on the ground (0.18s)
+    t_crouch = t
+    t_launch = t + 0.18
+    t_apex = t_launch + 0.34
+    t_fire = fire_at if fire_at is not None else (t_apex + hold)
+
+    zch.key(0.0, 0.0, "linear")
+    zch.key(t_crouch, 0.0, "linear")
+    zch.key(t_launch, -0.45, "smooth")
+    zch.key(t_apex, height, "out")
+    # Rock-steady eerie slow float in the open sky (NO fast bobbing/dancing!)
+    t_mid = (t_apex + t_fire) * 0.5
+    zch.key(t_mid, height + 0.35, "smooth")
+    zch.key(t_fire, height, "smooth")
+    zch.key(t_fire + 0.16, height + 0.55, "out")  # crisp recoil lift on firing!
+    zch.key(t_fire + 1.50, height + 0.40, "smooth")
+
+    # Ground crouch pose
+    a.move(t_crouch, 0.16, {
+        "torso.pitch": 34.0, "torso.twist": 0.0,
+        "rarm.swing": -25.0, "rarm.raise": 16.0, "larm.swing": -25.0, "larm.raise": 16.0,
+        "lleg.swing": -30.0, "rleg.swing": 30.0, "head.nod": 12.0,
+    }, ease="smooth")
+
+    # Explosive launch shockwave on ground + mid-air rising pose
+    if scene is not None:
+        scene.effect(t_launch, "impact", pos=(x0, y0, 0.1), radius=3.8, style="ground")
+        scene.effect(t_launch, "dust", pos=(x0, y0, 0.0), n=12, spread=3.8)
+    a.move(t_launch, 0.28, {
+        "torso.pitch": -18.0, "torso.twist": -8.0,
+        "rarm.swing": 168.0, "rarm.raise": -10.0, "rarm.twist": 10.0,
+        "larm.swing": 162.0, "larm.raise": 10.0, "larm.twist": -10.0,
+        "lleg.swing": 36.0, "rleg.swing": -26.0,
+        "head.nod": 20.0,
+    }, ease="out")
+
+    # 3. Tense charge wind-up pull-back right before firing
+    t_pre = max(t_apex + 0.1, t_fire - 0.22)
+    a.move(t_pre, 0.18, {
+        "torso.pitch": -26.0, "torso.twist": -18.0,
+        "rarm.swing": 176.0, "rarm.raise": -14.0, "larm.swing": 168.0, "larm.raise": 14.0,
+    }, ease="smooth")
+
+    # 4. VIOLENT DOWNWARD TWO-HANDED BEAM-FIRE SLASH! (points Claymore straight down at Kai!)
+    a.move(t_fire, 0.12, {
+        "torso.pitch": 38.0, "torso.twist": 14.0,
+        "rarm.swing": 62.0, "rarm.raise": -4.0, "rarm.twist": 18.0,
+        "larm.swing": 54.0, "larm.raise": 12.0, "larm.twist": -12.0,
+        "lleg.swing": -18.0, "rleg.swing": 28.0,
+        "head.nod": 26.0,
+    }, ease="out")
+    if scene is not None:
+        scene.effect(t_fire + 0.10, "impact", pos=(x0, y0, height + 2.5), radius=3.5, style="burst")
+    return t_fire + 0.35
+
+
+def knockback(a, t, dx=-6.0, dy=-4.0, height=4.0, dur=0.75, scene=None):
+    """Anime launch trajectory: blasts character flying backward through the air & slamming into the ground."""
+    x0, y0, z0 = a.value("root.x", t), a.value("root.y", t), a.value("root.z", t)
+    half = dur * 0.5
+    # Launch upward & backward
+    a.move(t, half, {
+        "root.x": x0 + dx * 0.55, "root.y": y0 + dy * 0.55, "root.z": z0 + height,
+        "torso.pitch": -68.0, "torso.roll": 18.0,
+        "rarm.swing": 145.0, "rarm.raise": -35.0, "larm.swing": 135.0, "larm.raise": -35.0,
+        "lleg.swing": 45.0, "rleg.swing": 25.0, "head.nod": -20.0,
+    }, ease="out")
+    # Slam down onto the ground
+    a.move(t + half, half, {
+        "root.x": x0 + dx, "root.y": y0 + dy, "root.z": z0 - 1.6,
+        "torso.pitch": -88.0, "torso.roll": 0.0,
+        "rarm.swing": 95.0, "rarm.raise": -55.0, "larm.swing": 85.0, "larm.raise": -50.0,
+        "lleg.swing": 10.0, "rleg.swing": -10.0,
+    }, ease="in")
+    if scene is not None:
+        scene.effect(t + dur, "dust", pos=(x0 + dx, y0 + dy, z0), n=12, spread=3.5)
+        scene.effect(t + dur, "impact", pos=(x0 + dx, y0 + dy, z0 + 0.1), radius=3.4, style="ground")
+    return t + dur
+
+
+def combo_clash(a, t, role="attacker", scene=None):
+    """Non-stop 4-hit Moon Animator anime duel exchange (dash -> cross-slash -> mid-air clash -> slam recoil).
+    Eliminates static standing frames during battles!"""
+    import jump as J
+    zch = J._zch(a)
+    x0, y0 = a.value("root.x", t), a.value("root.y", t)
+    yaw0 = a.value("root.yaw", t)
+    rad = math.radians(yaw0)
+    fx, fy = -math.sin(rad), math.cos(rad)
+    atk = (role == "attacker")
+
+    # Initialize exact vertical channel
+    zch.key(0.0, 0.0, "linear")
+    zch.key(t, 0.0, "linear")
+
+    # --- HIT 1 (t+0.00 -> t+0.45): Explosive dash lunge & initial clash ---
+    x1, y1 = x0 + fx * (2.2 if atk else 1.8), y0 + fy * (2.2 if atk else 1.8)
+    a.move(t, 0.16, {
+        "root.x": x1, "root.y": y1,
+        "torso.twist": -42.0 if atk else 30.0, "torso.pitch": -10.0 if atk else -16.0,
+        "rarm.swing": 168.0 if atk else 128.0, "rarm.raise": -24.0 if atk else -10.0, "rarm.twist": -20.0 if atk else 48.0,
+        "larm.swing": 70.0, "lleg.swing": 28.0, "rleg.swing": -28.0,
+    }, ease="out")
+    a.move(t + 0.18, 0.08, {
+        "torso.twist": 46.0 if atk else -28.0, "torso.pitch": 26.0 if atk else -18.0,
+        "rarm.swing": 36.0 if atk else 118.0, "rarm.raise": 16.0 if atk else -12.0, "rarm.twist": 58.0 if atk else 44.0,
+        "larm.swing": -30.0, "lleg.swing": -26.0, "rleg.swing": 32.0,
+    }, ease="out")
+    if scene is not None:
+        scene.effect(t + 0.24, "impact", pos=(x1 + fx * 1.1, y1 + fy * 1.1, 3.0), radius=2.4, style="burst")
+        scene.effect(t + 0.24, "dust", pos=(x1, y1, 0.0), n=7, spread=2.2)
+
+    # --- HIT 2 (t+0.55 -> t+1.05): Instant reverse backhand slash + recoil hop ---
+    t2 = t + 0.55
+    zch.key(t2, 0.0, "smooth")
+    zch.key(t2 + 0.14, 1.3, "out")
+    zch.key(t2 + 0.34, 0.0, "in")
+    x2, y2 = x1 + fx * (-0.7 if atk else 0.9), y1 + fy * (-0.7 if atk else 0.9)
+    a.move(t2, 0.14, {
+        "root.x": x2, "root.y": y2,
+        "torso.twist": -52.0 if atk else 48.0, "torso.pitch": 18.0,
+        "rarm.swing": 96.0, "rarm.raise": -38.0 if atk else 32.0, "rarm.twist": -45.0 if atk else 52.0,
+        "larm.swing": 82.0, "lleg.swing": 34.0, "rleg.swing": -34.0,
+    }, ease="out")
+    a.move(t2 + 0.16, 0.10, {
+        "torso.twist": 50.0 if atk else -44.0, "torso.pitch": 24.0,
+        "rarm.swing": 48.0, "rarm.raise": 28.0 if atk else -22.0, "rarm.twist": 60.0 if atk else -40.0,
+    }, ease="out")
+    if scene is not None:
+        scene.effect(t2 + 0.22, "impact", pos=(x2 + fx * 1.0, y2 + fy * 1.0, 3.4), radius=2.2, style="burst")
+
+    # --- HIT 3 (t+1.10 -> t+1.85): HIGH AERIAL MID-AIR BLADE CLASH! ---
+    t3 = t + 1.10
+    zch.key(t3, -0.30, "smooth")
+    zch.key(t3 + 0.26, 3.8, "out")
+    zch.key(t3 + 0.44, 3.5, "smooth")
+    zch.key(t3 + 0.72, 0.0, "in")
+    x3, y3 = x2 + fx * (0.9 if atk else -0.4), y2 + fy * (0.9 if atk else -0.4)
+    a.move(t3, 0.24, {
+        "root.x": x3, "root.y": y3,
+        "torso.pitch": -20.0, "torso.twist": -36.0 if atk else 36.0,
+        "rarm.swing": 172.0, "rarm.raise": -18.0, "larm.swing": 145.0,
+        "lleg.swing": 42.0, "rleg.swing": -28.0,
+    }, ease="out")
+    a.move(t3 + 0.28, 0.10, {
+        "torso.pitch": 34.0, "torso.twist": 44.0 if atk else -34.0,
+        "rarm.swing": 40.0 if atk else 122.0, "rarm.raise": 14.0, "rarm.twist": 55.0,
+        "larm.swing": -24.0, "lleg.swing": -26.0, "rleg.swing": 36.0,
+    }, ease="out")
+    if scene is not None:
+        scene.effect(t3 + 0.36, "impact", pos=(x3 + fx * 1.0, y3 + fy * 1.0, 6.2), radius=2.8, style="burst")
+
+    # --- HIT 4 (t+1.85 -> t+2.45): Ground slam landing + explosive recoil slide-back ---
+    t4 = t + 1.85
+    x4, y4 = x3 - fx * 1.4, y3 - fy * 1.4
+    if scene is not None:
+        scene.effect(t4, "impact", pos=(x3, y3, 0.1), radius=3.0, style="ground")
+        scene.effect(t4, "dust", pos=(x3, y3, 0.0), n=10, spread=3.0)
+    a.move(t4, 0.32, {
+        "root.x": x4, "root.y": y4,
+        "torso.pitch": -14.0 if not atk else 18.0, "torso.twist": 16.0 if not atk else -18.0,
+        "rarm.swing": 96.0, "rarm.raise": -10.0, "rarm.twist": 12.0,
+        "larm.swing": 48.0, "lleg.swing": 24.0, "rleg.swing": -24.0,
+    }, ease="out")
+    return t4 + 0.45
+
+
+def combo_flurry(a, t, style="katana", scene=None):
+    """Continuous 3-stage anime weapon showcase (NO freezing between hits!).
+    Styles: 'katana' (flash-step zig-zag multi-slash), 'axe' (360-spin aerial slam), 'claymore' (3-hit heavy cleave)."""
+    import jump as J
+    zch = J._zch(a)
+    x0, y0 = a.value("root.x", t), a.value("root.y", t)
+    yaw0 = a.value("root.yaw", t)
+    rad = math.radians(yaw0)
+    fx, fy = -math.sin(rad), math.cos(rad)
+    rx, ry = math.cos(rad), math.sin(rad)
+    zch.key(0.0, 0.0, "linear")
+    zch.key(t, 0.0, "linear")
+
+    if style == "katana":
+        # Flash-step 1 (dash right-forward + slash) -> Flash-step 2 (dash left-forward + reverse slash) -> low sheath crouch
+        p1 = (x0 + fx * 1.8 + rx * 1.6, y0 + fy * 1.8 + ry * 1.6)
+        p2 = (x0 + fx * 3.4 - rx * 1.2, y0 + fy * 3.4 - ry * 1.2)
+        a.move(t, 0.18, {
+            "root.x": p1[0], "root.y": p1[1], "torso.pitch": 28.0, "torso.twist": 48.0,
+            "rarm.swing": 42.0, "rarm.raise": 22.0, "rarm.twist": 60.0, "lleg.swing": 36.0, "rleg.swing": -32.0,
+        }, ease="out")
+        if scene is not None:
+            scene.effect(t + 0.16, "impact", pos=(p1[0], p1[1], 3.0), radius=2.4, style="burst")
+            scene.effect(t + 0.16, "dust", pos=(p1[0], p1[1], 0.0), n=6, spread=2.0)
+        a.move(t + 0.34, 0.18, {
+            "root.x": p2[0], "root.y": p2[1], "torso.pitch": 24.0, "torso.twist": -52.0,
+            "rarm.swing": 115.0, "rarm.raise": -32.0, "rarm.twist": -48.0, "lleg.swing": -34.0, "rleg.swing": 36.0,
+        }, ease="out")
+        if scene is not None:
+            scene.effect(t + 0.50, "impact", pos=(p2[0], p2[1], 3.2), radius=2.6, style="burst")
+            scene.effect(t + 0.50, "dust", pos=(p2[0], p2[1], 0.0), n=7, spread=2.2)
+        a.move(t + 0.72, 0.25, {
+            "torso.pitch": 12.0, "torso.twist": 14.0, "rarm.swing": 82.0, "rarm.raise": -8.0, "rarm.twist": 0.0,
+            "lleg.swing": 16.0, "rleg.swing": -16.0,
+        }, ease="smooth")
+        return t + 1.05
+
+    elif style == "axe":
+        # Sprint -> 360-deg spinning aerial leap -> massive ground-shattering overhead axe slam!
+        zch.key(t + 0.12, -0.35, "smooth")
+        zch.key(t + 0.42, 4.6, "out")
+        zch.key(t + 0.72, 0.0, "in")
+        p1 = (x0 + fx * 2.8, y0 + fy * 2.8)
+        a.move(t, 0.12, {"torso.pitch": 30.0, "rarm.swing": -30.0, "larm.swing": -30.0}, ease="smooth")
+        a.move(t + 0.14, 0.46, {
+            "root.x": p1[0], "root.y": p1[1], "root.yaw": yaw0 + 360.0,
+            "torso.pitch": -18.0, "rarm.swing": 174.0, "rarm.raise": -14.0, "larm.swing": 162.0,
+            "lleg.swing": 40.0, "rleg.swing": -30.0,
+        }, ease="out")
+        a.move(t + 0.62, 0.12, {
+            "torso.pitch": 42.0, "torso.twist": 24.0,
+            "rarm.swing": 28.0, "rarm.raise": 8.0, "larm.swing": 24.0,
+            "lleg.swing": 34.0, "rleg.swing": -34.0,
+        }, ease="out")
+        if scene is not None:
+            scene.effect(t + 0.72, "impact", pos=(p1[0] + fx * 1.2, p1[1] + fy * 1.2, 0.1), radius=4.2, style="ground")
+            scene.effect(t + 0.72, "impact", pos=(p1[0] + fx * 1.2, p1[1] + fy * 1.2, 2.2), radius=2.8, style="burst")
+            scene.effect(t + 0.72, "dust", pos=(p1[0] + fx * 1.2, p1[1] + fy * 1.2, 0.0), n=12, spread=3.8)
+        a.move(t + 1.05, 0.25, {"torso.pitch": 10.0, "torso.twist": 0.0, "rarm.swing": 88.0, "larm.swing": 20.0}, ease="smooth")
+        return t + 1.30
+
+    else:  # claymore: heavy 3-hit cleave -> rising uppercut leap -> colossal overhead slam
+        p1 = (x0 + fx * 1.5, y0 + fy * 1.5)
+        p2 = (x0 + fx * 3.0, y0 + fy * 3.0)
+        zch.key(t + 0.42, 0.0, "smooth")
+        zch.key(t + 0.68, 2.8, "out")
+        zch.key(t + 0.96, 0.0, "in")
+        # Hit 1: wide cleave
+        a.move(t, 0.16, {
+            "root.x": p1[0], "root.y": p1[1], "torso.twist": 52.0, "torso.pitch": 22.0,
+            "rarm.swing": 72.0, "rarm.raise": 28.0, "rarm.twist": 62.0,
+        }, ease="out")
+        if scene is not None:
+            scene.effect(t + 0.16, "impact", pos=(p1[0] + fx * 1.2, p1[1] + fy * 1.2, 3.0), radius=2.5, style="burst")
+        # Hit 2: rising uppercut leap
+        a.move(t + 0.42, 0.22, {
+            "root.x": p2[0], "root.y": p2[1], "torso.twist": -36.0, "torso.pitch": -22.0,
+            "rarm.swing": 175.0, "rarm.raise": -18.0, "larm.swing": 155.0,
+        }, ease="out")
+        # Hit 3: colossal downward slam
+        a.move(t + 0.84, 0.12, {
+            "torso.twist": 34.0, "torso.pitch": 40.0,
+            "rarm.swing": 26.0, "rarm.raise": 10.0, "rarm.twist": 50.0,
+        }, ease="out")
+        if scene is not None:
+            scene.effect(t + 0.96, "impact", pos=(p2[0] + fx * 1.5, p2[1] + fy * 1.5, 0.1), radius=4.5, style="ground")
+            scene.effect(t + 0.96, "dust", pos=(p2[0] + fx * 1.5, p2[1] + fy * 1.5, 0.0), n=12, spread=4.0)
+        a.move(t + 1.25, 0.25, {"torso.pitch": 8.0, "torso.twist": 0.0, "rarm.swing": 88.0}, ease="smooth")
+        return t + 1.50

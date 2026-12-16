@@ -970,6 +970,784 @@ def vfx_impact_dust(k):
         _apply_glow(ob, f"vfx_dust_{idx % 2}", "#475569", 0.15, al)
 
 
+# ------------------------------------------------------------------ Dark Fantasy 1 HP Kit
+
+def _hp_bar_panel(k, png_name, width=3.4, height=1.15, emit_str=2.6, light_col=None, light_energy=0.0):
+    """Crisp glowing 3D floating health bar panel using a pre-rendered RGBA PNG in assets/generated/hp_bars/."""
+    tex_path = os.path.join(ROOT_DIR, "assets", "generated", "hp_bars", png_name)
+    mname = "hp_mat_" + png_name[:-4]
+    if mname in bpy.data.materials:
+        mat = bpy.data.materials[mname]
+    else:
+        mat = bpy.data.materials.new(mname)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = emit_str
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(tex_path, check_existing=True)
+        tex.extension = "CLIP"
+        nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+        nt.links.new(tex.outputs["Alpha"], mix.inputs["Fac"])
+        nt.links.new(tr.outputs[0], mix.inputs[1])
+        nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+        if hasattr(mat, "blend_method"):
+            mat.blend_method = "BLEND"
+        try:
+            mat.surface_render_method = "BLENDED"
+        except Exception:
+            pass
+        mat["no_haze"] = True
+
+    # Build a vertical quad facing +Y with exact UVs (visible from both front and back angles)
+    hw, hh = width * 0.5, height * 0.5
+    bm = bmesh.new()
+    v0 = bm.verts.new((-hw, 0.0, 0.0))
+    v1 = bm.verts.new((hw, 0.0, 0.0))
+    v2 = bm.verts.new((hw, 0.0, height))
+    v3 = bm.verts.new((-hw, 0.0, height))
+    f = bm.faces.new((v0, v1, v2, v3))
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    # Viewed from +Y looking toward -Y: +X is screen-left, -X is screen-right -> flip U so text reads left-to-right!
+    uvs = [(1.0, 0.0), (0.0, 0.0), (0.0, 1.0), (1.0, 1.0)]
+    for loop, uv in zip(f.loops, uvs):
+        loop[uv_layer].uv = uv
+    me = bpy.data.meshes.new(k.name + "_quad")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(k.name + "_panel", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    ob.visible_shadow = False
+
+    if light_col and light_energy > 0:
+        lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+        lt.energy = light_energy
+        lt.color = light_col
+        lob = bpy.data.objects.new(k.name + "_pt", lt)
+        bpy.context.scene.collection.objects.link(lob)
+        lob.parent = k.root
+        lob.location = (0.0, 1.0, hh)
+
+
+def hp_9999_red(k):
+    _hp_bar_panel(k, "hp_9999_red.png", width=5.6, height=1.86, emit_str=3.2, light_col=(1.0, 0.22, 0.22), light_energy=1400.0)
+
+
+def hp_9999_gold(k):
+    _hp_bar_panel(k, "hp_9999_gold.png", width=4.6, height=1.52, emit_str=3.8, light_col=(1.0, 0.82, 0.20), light_energy=1800.0)
+
+
+def hp_1_gray(k):
+    _hp_bar_panel(k, "hp_1_gray.png", width=2.4, height=0.80, emit_str=1.6, light_col=(0.60, 0.70, 0.85), light_energy=250.0)
+
+
+def hp_1_red(k):
+    _hp_bar_panel(k, "hp_1_red.png", width=3.0, height=1.00, emit_str=2.5, light_col=(1.0, 0.25, 0.25), light_energy=600.0)
+
+
+def hp_400_blue(k):
+    _hp_bar_panel(k, "hp_400_blue.png", width=3.1, height=1.03, emit_str=2.6, light_col=(0.25, 0.78, 1.0), light_energy=600.0)
+
+
+def hp_1200_purple(k):
+    _hp_bar_panel(k, "hp_1200_purple.png", width=3.4, height=1.13, emit_str=2.8, light_col=(0.75, 0.40, 1.0), light_energy=800.0)
+
+
+def flaming_greatsword(k):
+    """Giant CC0 KayKit 2H Greatsword glowing with molten fire + swirling flame aura."""
+    k.glb(os.path.join("assets", "gltf", "arena", "sword_2handed.gltf"),
+          loc=(0, 0, 1.4), rot=(0, 0, 0), scale=3.2, color="#ff4500", rough=0.22, emit=4.8)
+    for i in range(6):
+        z = 1.2 + i * 0.95
+        ang = i * 60.0
+        ob = k.cyl(0.32, 1.35, (math.cos(math.radians(ang)) * 0.35, math.sin(math.radians(ang)) * 0.35, z),
+                   "#fb923c", r2=0.02, rot=(18, -14, ang), sides=8, bevel=0.0)
+        _apply_glow(ob, f"vfx_sw_f{i % 2}", "#f97316" if i % 2 == 0 else "#facc15", 6.2, 0.48)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 2000.0
+    lt.color = (1.0, 0.42, 0.08)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 1.2, 3.8)
+
+
+def vfx_sword_sparks(k):
+    """Sleek radial golden-orange spark burst where Noah catches the giant flaming greatsword."""
+    _apply_glow(k.sphere(0.22, (0, 0, 0), "#ffffff"), "vfx_sp_core", "#fef9c3", 8.0, 0.88)
+    _apply_glow(k.torus(0.95, 0.045, (0, 0, 0), "#facc15", rot=(75, 15, 0)), "vfx_sp_ring", "#facc15", 6.5, 0.65)
+    rng = random.Random(99)
+    for i in range(16):
+        az = i * 22.5 + rng.uniform(-6, 6)
+        el = rng.uniform(-40, 50)
+        dist = rng.uniform(0.65, 1.85)
+        rad_a, rad_e = math.radians(az), math.radians(el)
+        px = math.cos(rad_a) * math.cos(rad_e) * dist
+        py = math.sin(rad_a) * math.cos(rad_e) * dist
+        pz = math.sin(rad_e) * dist
+        ob = k.cyl(0.028, rng.uniform(0.55, 1.15), (px, py, pz), "#fef08a", r2=0.006,
+                   rot=(90 - el, 0, az + 90), sides=6, bevel=0.0)
+        _apply_glow(ob, f"vfx_spk_{i % 2}", "#fef08a" if i % 2 == 0 else "#fb923c", 7.5, 0.85)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 2000.0
+    lt.color = (1.0, 0.78, 0.28)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 1.0, 0.4)
+
+
+def vfx_energy_blast(k):
+    """Blazing violet-cyan anime energy beam + concentric shockwave rings."""
+    _apply_glow(k.cyl(0.55, 12.0, (0, 6.0, 0), "#ffffff", r2=0.65, rot=(90, 0, 0), sides=12, bevel=0.0),
+                "vfx_eb_core", "#f5f3ff", 9.0, 0.90)
+    _apply_glow(k.cyl(1.15, 12.2, (0, 6.0, 0), "#a855f7", r2=1.45, rot=(90, 0, 0), sides=12, bevel=0.0),
+                "vfx_eb_halo", "#a855f7", 5.5, 0.36)
+    for idx, y in enumerate((1.0, 3.8, 7.2, 10.5)):
+        _apply_glow(k.torus(1.3 + idx * 0.25, 0.08, (0, y, 0), "#38bdf8", rot=(90, 0, 0)),
+                    f"vfx_eb_r{idx}", "#38bdf8" if idx % 2 else "#c084fc", 7.0, 0.70)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 2000.0
+    lt.color = (0.65, 0.42, 1.0)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 3.5, 0.5)
+
+
+def vfx_rain(k):
+    """Dramatic falling slanted silver-blue rain streaks for Noah walking alone in the rain."""
+    rng = random.Random(314)
+    for i in range(55):
+        x = rng.uniform(-10.0, 10.0)
+        y = rng.uniform(-6.0, 8.0)
+        z = rng.uniform(1.0, 14.0)
+        ob = k.cyl(0.018, rng.uniform(1.4, 2.5), (x, y, z), "#bae6fd", r2=0.012, rot=(0, 8, 0), sides=5, bevel=0.0)
+        _apply_glow(ob, "vfx_rain_drop", "#bae6fd", 1.8, 0.42)
+
+
+def vfx_swap_lightning(k):
+    """Crackling horizontal gold-and-crimson lightning arc connecting the two swapping health bars."""
+    pts = [(-6.0, 0.0, 0.0), (-3.8, 0.4, 0.8), (-1.5, -0.3, -0.5), (1.2, 0.3, 0.9), (3.6, -0.2, -0.4), (6.0, 0.0, 0.0)]
+    for idx, (p0, p1) in enumerate(zip(pts, pts[1:])):
+        mx, my, mz = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+        ry = math.degrees(math.atan2(dx, dz))
+        rx = -math.degrees(math.atan2(dy, math.sqrt(dx * dx + dz * dz)))
+        _apply_glow(k.cyl(0.11, dist + 0.15, (mx, my, mz), "#ffffff", r2=0.10, rot=(rx, ry, 0), sides=6, bevel=0.0),
+                    "vfx_swl_core", "#fef9c3", 10.0, 0.96)
+        _apply_glow(k.cyl(0.32, dist + 0.15, (mx, my, mz), "#facc15", r2=0.28, rot=(rx, ry, 0), sides=6, bevel=0.0),
+                    f"vfx_swl_halo{idx % 2}", "#facc15" if idx % 2 == 0 else "#ef4444", 6.0, 0.35)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 3200.0
+    lt.color = (1.0, 0.88, 0.35)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 2.0, 0.0)
+
+
+def vfx_gold_aura(k):
+    """Sleek golden 9,999 HP shockwave rings + outer rising flame wisps + floating golden sparks (never obscures character!)."""
+    _apply_glow(k.torus(2.6, 0.12, (0, 0, 0.16), "#facc15"), "vfx_ga_r1", "#facc15", 5.5, 0.75)
+    _apply_glow(k.torus(3.8, 0.08, (0, 0, 0.24), "#fef08a"), "vfx_ga_r2", "#fef08a", 6.5, 0.60)
+    # Thin golden energy ribbons spiraling OUTSIDE the character (radius 2.7, zero face occlusion!)
+    for i in range(6):
+        a = i * 60.0
+        rad = math.radians(a)
+        ob = k.cyl(0.09, 2.8, (math.cos(rad) * 2.7, math.sin(rad) * 2.7, 1.8 + (i % 3) * 0.9),
+                   "#fde047", r2=0.015, rot=(16, -12, a), sides=8, bevel=0.0)
+        _apply_glow(ob, f"vfx_ga_w{i % 2}", "#fde047" if i % 2 == 0 else "#f59e0b", 5.5, 0.42)
+    rng = random.Random(777)
+    for _ in range(22):
+        ang = rng.uniform(0, 6.28)
+        rr = rng.uniform(2.0, 3.9)
+        ob = k.sphere(rng.uniform(0.05, 0.10), (math.cos(ang) * rr, math.sin(ang) * rr, rng.uniform(0.6, 6.5)), "#fef9c3")
+        _apply_glow(ob, "vfx_ga_sp", "#fef9c3", 7.0, 0.85)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 2000.0
+    lt.color = (1.0, 0.84, 0.24)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 2.5, 3.6)
+
+
+def vfx_sword_shatter(k):
+    """Exploding glowing molten blade shards & golden-crimson dust burst when Noah flicks the sword."""
+    rng = random.Random(555)
+    for i in range(24):
+        ang = rng.uniform(0, 6.28)
+        r = rng.uniform(0.4, 3.8)
+        z = rng.uniform(-1.5, 3.2)
+        sx = rng.uniform(0.12, 0.42)
+        sz = rng.uniform(0.25, 0.85)
+        ob = k.box((sx, 0.08, sz), (math.cos(ang) * r, math.sin(ang) * r, z), "#f97316",
+                   rot=(rng.uniform(-60, 60), rng.uniform(-60, 60), rng.uniform(0, 360)), bevel=0.01)
+        _apply_glow(ob, f"vfx_sh_{i % 3}", ("#ff4500", "#facc15", "#e2e8f0")[i % 3], 6.5, 0.88)
+    _apply_glow(k.torus(2.2, 0.10, (0, 0, 0.5), "#fef08a", rot=(65, 20, 0)), "vfx_sh_r", "#fef08a", 8.0, 0.72)
+
+
+# ------------------------------------------------------------------ F-Rank Stick / Battlegrounds Kit
+
+def _rank_badge_panel(k, png_name, width=3.2, height=1.06, emit_str=2.8, light_col=None, light_energy=0.0):
+    """Crisp glowing 3D floating rank badge using pre-rendered RGBA PNG in assets/generated/rank_badges/."""
+    tex_path = os.path.join(ROOT_DIR, "assets", "generated", "rank_badges", png_name)
+    mname = "rb_mat_" + png_name[:-4]
+    if mname in bpy.data.materials:
+        mat = bpy.data.materials[mname]
+    else:
+        mat = bpy.data.materials.new(mname)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = emit_str
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(tex_path, check_existing=True)
+        tex.extension = "CLIP"
+        nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+        nt.links.new(tex.outputs["Alpha"], mix.inputs["Fac"])
+        nt.links.new(tr.outputs[0], mix.inputs[1])
+        nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+        if hasattr(mat, "blend_method"):
+            mat.blend_method = "BLEND"
+        try:
+            mat.surface_render_method = "BLENDED"
+        except Exception:
+            pass
+        mat["no_haze"] = True
+
+    hw, hh = width * 0.5, height * 0.5
+    bm = bmesh.new()
+    v0 = bm.verts.new((-hw, 0.0, 0.0))
+    v1 = bm.verts.new((hw, 0.0, 0.0))
+    v2 = bm.verts.new((hw, 0.0, height))
+    v3 = bm.verts.new((-hw, 0.0, height))
+    f = bm.faces.new((v0, v1, v2, v3))
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    # Flipped UVs so text reads left-to-right when viewed from +Y
+    uvs = [(1.0, 0.0), (0.0, 0.0), (0.0, 1.0), (1.0, 1.0)]
+    for loop, uv in zip(f.loops, uvs):
+        loop[uv_layer].uv = uv
+    me = bpy.data.meshes.new(k.name + "_quad")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(k.name + "_panel", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    ob.visible_shadow = False
+
+    if light_col and light_energy > 0:
+        lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+        lt.energy = light_energy
+        lt.color = light_col
+        lob = bpy.data.objects.new(k.name + "_pt", lt)
+        bpy.context.scene.collection.objects.link(lob)
+        lob.parent = k.root
+        lob.location = (0.0, 1.0, hh)
+
+
+def badge_f_rank(k):
+    _rank_badge_panel(k, "badge_f_rank.png", width=2.8, height=0.93, emit_str=1.25)
+
+
+def badge_f_absorb(k):
+    _rank_badge_panel(k, "badge_f_absorb.png", width=3.6, height=1.20, emit_str=1.35)
+
+
+def badge_s_rank(k):
+    _rank_badge_panel(k, "badge_s_rank.png", width=3.0, height=1.00, emit_str=1.45)
+
+
+def badge_legendary(k):
+    _rank_badge_panel(k, "badge_legendary.png", width=3.6, height=1.20, emit_str=1.50)
+
+
+def badge_mythic(k):
+    _rank_badge_panel(k, "badge_mythic.png", width=3.8, height=1.26, emit_str=1.55)
+
+
+def badge_unknown(k):
+    _rank_badge_panel(k, "badge_unknown.png", width=4.2, height=1.40, emit_str=1.65)
+
+
+def wooden_stick(k):
+    """Approved CC0 1.0 KayKit crooked wooden stick (wand.gltf, real texture, scaled to 2.3 studs for R6 fist)."""
+    k.glb(os.path.join("assets", "gltf", "stick_cc0_candidates", "wand.gltf"),
+          loc=(0, 0, 0.0), rot=(0, 0, 0), scale=2.4, rough=0.82)
+
+
+def wooden_stick_cracked(k):
+    """Approved CC0 KayKit crooked wooden stick splitting open with crisp golden-cyan seal cracks."""
+    wooden_stick(k)
+    for z, ry, col in ((0.70, 14, "#22d3ee"), (1.15, -16, "#facc15"), (1.50, 14, "#22d3ee")):
+        k.box((0.04, 0.20, 0.34), (0.0, 0.0, z), col, rot=(0, ry, 18), emit=1.6, bevel=0.0)
+
+
+def lightning_katana(k):
+    """Approved CC0 1.0 Quaternius curved katana/blade (Sword_2.glb, scaled to 3.65 studs for R6 fist)."""
+    k.glb(os.path.join("assets", "gltf", "weapons_cc0_candidates", "katana_sword2.glb"),
+          loc=(0, 0, 0.0), rot=(0, 0, 0), scale=0.68, rough=0.28)
+
+
+def dragon_axe(k):
+    """Approved CC0 1.0 Quaternius Golden Double Battleaxe (Axe_Double_Golden.glb, scaled to 3.76 studs for R6 fist)."""
+    k.glb(os.path.join("assets", "gltf", "weapons_cc0_candidates", "axe_double_golden.glb"),
+          loc=(0, 0, 0.0), rot=(0, 0, 0), scale=1.75, rough=0.28)
+
+
+def mythic_greatsword(k):
+    """Approved CC0 1.0 Quaternius crimson Claymore (Claymore.glb, scaled to 4.48 studs for R6 fist)."""
+    k.glb(os.path.join("assets", "gltf", "weapons_cc0_candidates", "mythic_claymore.glb"),
+          loc=(0, 0, 0.0), rot=(0, 0, 0), scale=0.68, rough=0.26)
+
+
+def world_eater_blade(k):
+    """Approved CC0 1.0 Quaternius ornate Golden Sword (Sword_Golden.glb, scaled to 4.77 studs for R6 fist)."""
+    k.glb(os.path.join("assets", "gltf", "weapons_cc0_candidates", "world_eater_golden.glb"),
+          loc=(0, 0, 0.0), rot=(0, 0, 0), scale=0.80, rough=0.24)
+
+
+def awakening_crystal(k):
+    """Clean toy-like Roblox Awakening Crystal on a stepped stone pedestal (crisp, zero bloom washout)."""
+    k.cyl(2.5, 0.65, (0, 0, 0.32), "#475569", r2=2.2, sides=6, rough=0.55, bevel=0.04)
+    k.cyl(1.9, 0.70, (0, 0, 1.0), "#334155", r2=1.65, sides=6, rough=0.50, bevel=0.04)
+    k.torus(2.25, 0.06, (0, 0, 0.68), "#38bdf8", emit=0.9)
+    k.cyl(1.10, 4.2, (0, 0, 4.3), "#38bdf8", r2=0.04, sides=6, rough=0.22, emit=0.8, bevel=0.0)
+    k.cyl(0.04, 2.1, (0, 0, 3.2), "#6366f1", r2=1.10, sides=6, rough=0.22, emit=0.7, bevel=0.0)
+    for i in range(4):
+        a = math.radians(i * 90.0 + 45.0)
+        k.cyl(0.18, 1.1, (math.cos(a) * 2.0, math.sin(a) * 2.0, 4.6 + (i % 2) * 0.8),
+              "#7dd3fc", r2=0.02, rot=(12, -10, i * 90), sides=5, rough=0.25, emit=0.8, bevel=0.0)
+
+
+def vfx_mythic_charge(k):
+    """Sleek violet-crimson Mythic energy rings & wisps around Jax (subtle, never obscures character)."""
+    _apply_glow(k.torus(2.6, 0.08, (0, 0, 0.16), "#d946ef"), "vfx_mc_r1", "#d946ef", 2.2, 0.65)
+    _apply_glow(k.torus(3.8, 0.06, (0, 0, 0.24), "#f43f5e"), "vfx_mc_r2", "#f43f5e", 2.4, 0.55)
+    for i in range(6):
+        a = i * 60.0
+        rad = math.radians(a)
+        col = "#d946ef" if i % 2 == 0 else "#f43f5e"
+        ob = k.cyl(0.06, 2.6, (math.cos(rad) * 2.8, math.sin(rad) * 2.8, 1.8 + (i % 3) * 0.7),
+                   col, r2=0.01, rot=(18, -14, a), sides=8, bevel=0.0)
+        _apply_glow(ob, f"vfx_mc_w{i % 2}", col, 2.4, 0.42)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 600.0
+    lt.color = (0.88, 0.25, 0.95)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 2.2, 3.8)
+
+
+def vfx_absorb_vortex(k):
+    """Sleek inward-spiraling cyan-gold energy siphon pulling the beam into Kai's stick."""
+    for idx, (rad, thick, y, col) in enumerate((
+        (0.50, 0.04, 0.0, "#fef08a"),
+        (1.05, 0.05, 0.8, "#22d3ee"),
+        (1.75, 0.05, 1.9, "#a855f7"),
+        (2.40, 0.06, 3.2, "#f43f5e"),
+    )):
+        _apply_glow(k.torus(rad, thick, (0, y, 0), col, rot=(90, 0, idx * 30)),
+                    f"vfx_av_r{idx}", col, 2.6, 0.72)
+    for i in range(6):
+        a = i * 60.0
+        rad = math.radians(a)
+        col = "#22d3ee" if i % 2 == 0 else "#facc15"
+        ob = k.cyl(0.04, 2.8, (math.cos(rad) * 1.0, 1.4, math.sin(rad) * 1.0),
+                   col, r2=0.01, rot=(72, 0, a), sides=6, bevel=0.0)
+        _apply_glow(ob, f"vfx_av_s{i % 2}", col, 2.8, 0.65)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 550.0
+    lt.color = (0.35, 0.90, 1.0)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 1.4, 0.4)
+
+
+def sky_raid_portal(k):
+    """Colossal rotating crimson-violet ringed ??? RAID PORTAL tearing open the sky (crisp silhouette)."""
+    k.cyl(7.2, 0.35, (0, -0.3, 0), "#090412", rot=(90, 0, 0), sides=24, rough=0.95, bevel=0.0)
+    _apply_glow(k.torus(7.6, 0.42, (0, 0.0, 0), "#ff1e56", rot=(90, 0, 0)), "srp_r1", "#ff1e56", 2.8, 0.88)
+    _apply_glow(k.torus(8.9, 0.28, (0, 0.15, 0), "#a855f7", rot=(90, 0, 0)), "srp_r2", "#a855f7", 2.4, 0.75)
+    _apply_glow(k.torus(10.2, 0.18, (0, 0.25, 0), "#f43f5e", rot=(90, 0, 0)), "srp_r3", "#f43f5e", 2.0, 0.60)
+    for i in range(10):
+        a = i * 36.0
+        rad = math.radians(a)
+        col = "#ff1e56" if i % 2 == 0 else "#c084fc"
+        ob = k.cyl(0.16, 3.6, (math.cos(rad) * 9.5, 0.1, math.sin(rad) * 9.5),
+                   col, r2=0.02, rot=(0, 90 - a, 0), sides=6, bevel=0.0)
+        _apply_glow(ob, f"srp_ray_{i % 2}", col, 2.8, 0.70)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 1200.0
+    lt.color = (1.0, 0.22, 0.45)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 5.0, 0)
+
+
+def vfx_city_explosion(k):
+    """Colossal anime city-scale explosion dome + towering plasma beam pillar + concentric shockwave rings."""
+    # Inner white-violet detonation dome
+    _apply_glow(k.sphere(16.0, (0, 0, 4.0), "#f5f3ff", scale=(1.0, 1.0, 0.85)), "ce_core", "#f5f3ff", 3.6, 0.88)
+    _apply_glow(k.sphere(22.0, (0, 0, 5.0), "#c026d3", scale=(1.0, 1.0, 0.90)), "ce_outer", "#c026d3", 2.8, 0.45)
+    # Towering sky-piercing plasma pillar
+    _apply_glow(k.cyl(6.5, 85.0, (0, 0, 42.0), "#e879f9", r2=9.5, sides=16, bevel=0.0), "ce_pillar", "#e879f9", 3.2, 0.58)
+    _apply_glow(k.cyl(3.2, 90.0, (0, 0, 45.0), "#ffffff", r2=4.5, sides=12, bevel=0.0), "ce_beam", "#ffffff", 4.2, 0.85)
+    # Massive expanding horizontal shockwave rings
+    _apply_glow(k.torus(28.0, 1.4, (0, 0, 3.0), "#f43f5e"), "ce_r1", "#f43f5e", 3.2, 0.78)
+    _apply_glow(k.torus(38.0, 0.9, (0, 0, 8.0), "#a855f7"), "ce_r2", "#a855f7", 2.8, 0.62)
+    _apply_glow(k.torus(20.0, 1.1, (0, 0, 26.0), "#38bdf8"), "ce_r3", "#38bdf8", 3.0, 0.68)
+
+
+def vfx_charge_orb(k):
+    """Growing violet-crimson plasma sphere + inward energy needles centered at the tip of Jax's raised sword (NO floor rings!)."""
+    _apply_glow(k.sphere(0.65, (0, 0, 0), "#ffffff"), "co_core", "#ffffff", 4.5, 0.94)
+    _apply_glow(k.sphere(1.05, (0, 0, 0), "#d946ef"), "co_halo", "#d946ef", 3.0, 0.48)
+    _apply_glow(k.torus(1.35, 0.055, (0, 0, 0), "#f43f5e", rot=(35, 25, 0)), "co_r1", "#f43f5e", 3.4, 0.75)
+    _apply_glow(k.torus(1.55, 0.045, (0, 0, 0), "#c084fc", rot=(-45, 55, 0)), "co_r2", "#c084fc", 3.2, 0.68)
+    rng = random.Random(88)
+    for i in range(12):
+        az = i * 30.0
+        el = rng.uniform(-55, 55)
+        rad_a, rad_e = math.radians(az), math.radians(el)
+        dist = 2.0
+        px = math.cos(rad_a) * math.cos(rad_e) * dist
+        py = math.sin(rad_a) * math.cos(rad_e) * dist
+        pz = math.sin(rad_e) * dist
+        ob = k.cyl(0.035, 1.8, (px, py, pz), "#f5d0fe", r2=0.006, rot=(90 - el, 0, az + 90), sides=6, bevel=0.0)
+        _apply_glow(ob, f"co_n{i % 2}", "#f5d0fe" if i % 2 == 0 else "#f43f5e", 3.6, 0.80)
+
+
+def vfx_sky_beam(k):
+    """Angled downward plasma beam shooting straight OUT of Jax's sword tip (origin at 0,0,0 -> shoots along +Y, pitchable via path!)."""
+    # Muzzle flash flare right at the sword tip (0, 0, 0)
+    _apply_glow(k.sphere(0.95, (0, 0.2, 0), "#ffffff"), "sb_muz", "#ffffff", 4.5, 0.92)
+    _apply_glow(k.torus(1.5, 0.09, (0, 0.6, 0), "#f43f5e", rot=(90, 0, 0)), "sb_r0", "#f43f5e", 3.8, 0.85)
+    # Long 34-stud beam extending strictly forward along +Y (from y=0 to y=34)
+    _apply_glow(k.cyl(0.55, 34.0, (0, 17.0, 0), "#ffffff", r2=0.85, rot=(90, 0, 0), sides=12, bevel=0.0),
+                "sb_core", "#ffffff", 4.8, 0.94)
+    _apply_glow(k.cyl(1.15, 34.2, (0, 17.1, 0), "#d946ef", r2=1.85, rot=(90, 0, 0), sides=12, bevel=0.0),
+                "sb_outer", "#d946ef", 3.2, 0.45)
+    for idx, y in enumerate((4.0, 10.5, 18.0, 26.0)):
+        _apply_glow(k.torus(1.4 + idx * 0.35, 0.08, (0, y, 0), "#f43f5e", rot=(90, 0, 0)),
+                    f"sb_r{idx + 1}", "#f43f5e" if idx % 2 else "#e879f9", 3.6, 0.72)
+
+
+def _nuke_fireball_mat(name="nuke_fireball_shader"):
+    """Terrifying anime nuclear fireball shader: procedural noisy magma/plasma ramp (blinding white -> searing yellow -> molten crimson -> charred black cracks)."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 5.2
+    tex = nt.nodes.new("ShaderNodeTexNoise")
+    tex.inputs["Scale"].default_value = 3.8
+    tex.inputs["Detail"].default_value = 9.0
+    tex.inputs["Roughness"].default_value = 0.72
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.28
+    cr.elements[0].color = (0.05, 0.01, 0.01, 1.0)    # charred black nuclear veins
+    cr.elements[1].position = 0.74
+    cr.elements[1].color = (1.0, 0.98, 0.86, 1.0)     # blinding incandescent white-yellow core
+    e1 = cr.elements.new(0.44)
+    e1.color = (0.92, 0.08, 0.02, 1.0)                # deep terrifying nuclear crimson
+    e2 = cr.elements.new(0.58)
+    e2.color = (1.0, 0.42, 0.02, 1.0)                 # searing orange fireball
+    nt.links.new(tex.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    m["no_haze"] = True
+    return m
+
+
+def _nuke_ash_mat(name="nuke_ash_backlit"):
+    """Apocalyptic volcanic mushroom ash shader: dark boiling charcoal core with glowing molten crimson-orange rim so it pops terrifyingly against the night sky."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 2.4
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.42
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 2.8
+    nz.inputs["Detail"].default_value = 6.0
+    add = nt.nodes.new("ShaderNodeMath")
+    add.operation = "MULTIPLY_ADD"
+    add.inputs[1].default_value = 0.55
+    nt.links.new(lw.outputs["Facing"], add.inputs[0])
+    nt.links.new(nz.outputs["Fac"], add.inputs[2])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.35
+    cr.elements[0].color = (0.06, 0.03, 0.05, 1.0)    # heavy dark volcanic ash core
+    cr.elements[1].position = 0.88
+    cr.elements[1].color = (1.0, 0.36, 0.04, 1.0)     # searing molten orange backlit edge!
+    e1 = cr.elements.new(0.62)
+    e1.color = (0.48, 0.07, 0.03, 1.0)                # deep ember crimson midtone
+    nt.links.new(add.outputs["Value"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    m["no_haze"] = True
+    return m
+
+
+def _fresnel_dome_mat(name="nuke_shockwave_dome"):
+    """Crisp anime Fresnel refractive shockwave bubble (transparent center, razor-sharp glowing white-orange rim)."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1.0, 0.88, 0.68, 1.0)
+    em.inputs["Strength"].default_value = 3.8
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.40
+    ramp.color_ramp.elements[0].color = (0.03, 0.03, 0.03, 1.0)
+    ramp.color_ramp.elements[1].position = 0.82
+    ramp.color_ramp.elements[1].color = (0.95, 0.95, 0.95, 1.0)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    if hasattr(m, "blend_method"):
+        m.blend_method = "BLEND"
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    m["no_haze"] = True
+    return m
+
+
+def vfx_nuke_explosion(k):
+    """Terrifying 4-layer anime nuclear explosion:
+    1. Massive boiling incandescent nuclear fireball ORB (radius 56 studs, towering way above skyscrapers!)
+    2. Towering backlit volcanic mushroom stem & colossal 125-stud-wide boiling mushroom cap with molten underbelly
+    3. Expanding Fresnel anime Mach shockwave dome + iconic white Wilson condensation collar ring
+    4. Ground-hugging Mach blast wave ring + intense nuclear point light casting skyscraper shadows!"""
+    fb_mat = _nuke_fireball_mat()
+    ash_mat = _nuke_ash_mat()
+    dome_mat = _fresnel_dome_mat()
+
+    # 1. MASSIVE BOILING NUCLEAR FIREBALL ORB (main sphere + 12 irregular boiling plasma blisters)
+    orb = k.sphere(56.0, (0, 0, 34.0), "#ff4500", scale=(1.04, 1.04, 0.90))
+    orb.data.materials.clear()
+    orb.data.materials.append(fb_mat)
+    orb.visible_shadow = False
+    orb.name = k.name + "_nuke_orb"
+    rng = random.Random(1945)
+    for i in range(12):
+        a = math.radians(i * 30.0 + rng.uniform(-10, 10))
+        rr = rng.uniform(32.0, 46.0)
+        blister = k.sphere(rng.uniform(18.0, 28.0), (math.cos(a) * rr, math.sin(a) * rr, rng.uniform(18.0, 48.0)), "#ff4500")
+        blister.data.materials.clear()
+        blister.data.materials.append(fb_mat)
+        blister.visible_shadow = False
+
+    # 2. TOWERING NUCLEAR MUSHROOM STEM & COLOSSAL CAP (backlit glowing volcanic ash + molten fireball underbelly!)
+    stem_holder = bpy.data.objects.new(k.name + "_nuke_cloud", None)
+    bpy.context.scene.collection.objects.link(stem_holder)
+    stem_holder.parent = k.root
+    for z in (56.0, 74.0, 92.0):
+        for j in range(6):
+            a = math.radians(j * 60.0 + z * 2.0)
+            p = k.sphere(17.0, (math.cos(a) * 12.0, math.sin(a) * 12.0, z), "#16111c")
+            p.data.materials.clear()
+            p.data.materials.append(fb_mat if z < 65.0 else ash_mat)
+            p.parent = stem_holder
+            p.visible_shadow = False
+    # Colossal boiling mushroom cap (z = 104..148, ~125 studs wide!)
+    cap_core = k.sphere(46.0, (0, 0, 122.0), "#16111c", scale=(1.55, 1.55, 0.65))
+    cap_core.data.materials.clear()
+    cap_core.data.materials.append(ash_mat)
+    cap_core.parent = stem_holder
+    cap_core.visible_shadow = False
+    for i in range(12):
+        a = math.radians(i * 30.0)
+        # Fiery molten glowing underside puffs of the mushroom cap
+        u_puff = k.sphere(22.0, (math.cos(a) * 48.0, math.sin(a) * 48.0, 108.0), "#ff4500", scale=(1.25, 1.25, 0.72))
+        u_puff.data.materials.clear()
+        u_puff.data.materials.append(fb_mat)
+        u_puff.parent = stem_holder
+        u_puff.visible_shadow = False
+        # Dark backlit volcanic ash upper puffs curling over the top
+        t_puff = k.sphere(24.0, (math.cos(a) * 56.0, math.sin(a) * 56.0, 128.0), "#16111c", scale=(1.18, 1.18, 0.78))
+        t_puff.data.materials.clear()
+        t_puff.data.materials.append(ash_mat)
+        t_puff.parent = stem_holder
+        t_puff.visible_shadow = False
+
+    # 3. EXPANDING FRESNEL MACH SHOCKWAVE DOME (swallows skyscrapers!)
+    dome = k.sphere(82.0, (0, 0, 4.0), "#ffffff", scale=(1.0, 1.0, 0.76))
+    dome.data.materials.clear()
+    dome.data.materials.append(dome_mat)
+    dome.visible_shadow = False
+    dome.name = k.name + "_nuke_dome"
+
+    # 4. GROUND-HUGGING BLAST WAVE RING + ICONIC WHITE WILSON CONDENSATION COLLAR RING AROUND STEM!
+    r1 = _apply_glow(k.torus(76.0, 4.0, (0, 0, 6.0), "#ff6b35"), "nk_r1", "#ff6b35", 4.2, 0.85)
+    r1.name = k.name + "_nuke_ring1"
+    r2 = _apply_glow(k.torus(66.0, 2.8, (0, 0, 72.0), "#fef9c3"), "nk_r2", "#fef9c3", 3.8, 0.72)
+    r2.name = k.name + "_nuke_ring2"
+
+    # Terrifying nuclear flash light illuminating the surrounding skyscrapers & casting radial shadows
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 180000.0
+    lt.color = (1.0, 0.42, 0.14)
+    lt.shadow_soft_size = 10.0
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 0, 64.0)
+
+
+def _slash_arc(k, color, edge_col):
+    """Sleek, razor-sharp curved crescent anime blade-slash ribbon built with bmesh (Moon Animator / Battlegrounds style)."""
+    bm = bmesh.new()
+    segs = 18
+    r_in, r_out = 1.65, 2.45
+    span = math.radians(145.0)
+    verts_in, verts_out = [], []
+    for i in range(segs + 1):
+        u = i / float(segs)
+        ang = -span * 0.5 + span * u
+        taper = math.sin(math.pi * u)  # razor-sharp tips at both ends, sleek arc in middle!
+        ri = r_in + (r_out - r_in) * (1.0 - taper) * 0.70
+        ro = r_out + 0.25 * taper
+        verts_in.append(bm.verts.new((math.cos(ang) * ri, math.sin(ang) * ri, 0.0)))
+        verts_out.append(bm.verts.new((math.cos(ang) * ro, math.sin(ang) * ro, 0.08 * taper)))
+    for i in range(segs):
+        bm.faces.new((verts_in[i], verts_out[i], verts_out[i + 1], verts_in[i + 1]))
+    me = bpy.data.meshes.new(k.name + "_crescent")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(k.name + "_arc", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    _apply_glow(ob, "slash_" + color[1:], color, 3.6, 0.85)
+    # Razor-bright inner white-hot core streak
+    bm2 = bmesh.new()
+    v1, v2 = [], []
+    for i in range(segs + 1):
+        u = i / float(segs)
+        ang = -span * 0.45 + span * 0.9 * u
+        taper = math.sin(math.pi * u)
+        v1.append(bm2.verts.new((math.cos(ang) * (r_out - 0.28 * taper), math.sin(ang) * (r_out - 0.28 * taper), 0.04)))
+        v2.append(bm2.verts.new((math.cos(ang) * (r_out + 0.18 * taper), math.sin(ang) * (r_out + 0.18 * taper), 0.10)))
+    for i in range(segs):
+        bm2.faces.new((v1[i], v2[i], v2[i + 1], v1[i + 1]))
+    me2 = bpy.data.meshes.new(k.name + "_core")
+    bm2.to_mesh(me2)
+    bm2.free()
+    ob2 = bpy.data.objects.new(k.name + "_core", me2)
+    bpy.context.scene.collection.objects.link(ob2)
+    ob2.parent = k.root
+    _apply_glow(ob2, "slash_core_" + edge_col[1:], edge_col, 4.8, 0.94)
+
+
+def vfx_slash_cyan(k):
+    _slash_arc(k, "#0ea5e9", "#e0f2fe")
+
+
+def vfx_slash_crimson(k):
+    _slash_arc(k, "#e11d48", "#fce7f3")
+
+
+def vfx_slash_gold(k):
+    _slash_arc(k, "#f59e0b", "#fef9c3")
+
+
+def vfx_ground_debris(k):
+    """Exploding angular stone debris chunks erupting out of the ground on heavy slams & launches."""
+    rng = random.Random(404)
+    for i in range(14):
+        ang = math.radians(i * (360.0 / 14.0) + rng.uniform(-12, 12))
+        r = rng.uniform(1.2, 4.2)
+        z = rng.uniform(0.6, 3.8)
+        sz = rng.uniform(0.35, 0.85)
+        k.box((sz, sz * 0.75, sz * 0.6), (math.cos(ang) * r, math.sin(ang) * r, z), "#475569",
+              rot=(rng.uniform(-50, 50), rng.uniform(-50, 50), rng.uniform(0, 360)), rough=0.88, bevel=0.05)
+
+
+def vfx_sky_rift(k):
+    """Stage 2 Boss-Tier Portal Buildup: jagged glowing crimson-violet dimensional crack tearing open across the dark sky!"""
+    # Main jagged lightning fissure slicing vertically/diagonally through the sky (spans ~24 studs)
+    pts = [
+        (0.0, 0.0, -12.0), (-1.4, 0.0, -8.5), (1.1, 0.0, -4.8), (-0.8, 0.0, -1.0),
+        (1.6, 0.0, 2.8), (-1.2, 0.0, 6.8), (0.9, 0.0, 10.5), (-0.3, 0.0, 13.5),
+    ]
+    for i in range(len(pts) - 1):
+        p0, p1 = pts[i], pts[i + 1]
+        dx, dz = p1[0] - p0[0], p1[2] - p0[2]
+        L = math.hypot(dx, dz)
+        mx, mz = (p0[0] + p1[0]) * 0.5, (p0[2] + p1[2]) * 0.5
+        ang = math.degrees(math.atan2(dx, dz))
+        # Outer crimson-magenta fracture aura
+        ob_out = k.box((0.95, 0.45, L + 0.5), (mx, 0.0, mz), "#ff1e56", rot=(0, ang, 0), bevel=0.0)
+        _apply_glow(ob_out, f"rift_o{i}", "#ff1e56", 4.8, 0.88)
+        # Razor-bright white-pink inner dimensional tear core
+        ob_in = k.box((0.36, 0.55, L + 0.3), (mx, 0.1, mz), "#fff1f2", rot=(0, ang, 0), bevel=0.0)
+        _apply_glow(ob_in, f"rift_i{i}", "#fff1f2", 6.5, 0.96)
+    # Spider-webbing side fracture branches shooting out from the crack
+    branches = [
+        ((-0.8, 0.0, -1.0), (-5.5, 0.0, -3.2)),
+        ((1.6, 0.0, 2.8), (6.4, 0.0, 5.4)),
+        ((-1.2, 0.0, 6.8), (-5.8, 0.0, 9.2)),
+        ((1.1, 0.0, -4.8), (5.2, 0.0, -7.0)),
+    ]
+    for j, (p0, p1) in enumerate(branches):
+        dx, dz = p1[0] - p0[0], p1[2] - p0[2]
+        L = math.hypot(dx, dz)
+        mx, mz = (p0[0] + p1[0]) * 0.5, (p0[2] + p1[2]) * 0.5
+        ang = math.degrees(math.atan2(dx, dz))
+        ob = k.box((0.42, 0.30, L), (mx, 0.0, mz), "#c026d3", rot=(0, ang, 0), bevel=0.0)
+        _apply_glow(ob, f"rift_b{j}", "#e879f9" if j % 2 else "#ff1e56", 4.5, 0.85)
+    # Ominous crimson lightning flash point light illuminating the skyscrapers below
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 1600.0
+    lt.color = (1.0, 0.14, 0.34)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 6.0, 1.0)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -979,7 +1757,14 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "candy_red candy_yellow jawbreaker_purple silver_coin candy_jar mystery_jar "
     "card_flame card_speed card_lightning card_zero_gray card_zero_gold card_zero_giant card_zero_red "
     "boulder town_gate_leaf frozen_dust giant_grab_hand flame_burst vfx_fire_pillar vfx_speed_trail "
-    "vfx_lightning_strike vfx_teleport_smoke vfx_impact_dust fog_bank").split()}
+    "vfx_lightning_strike vfx_teleport_smoke vfx_impact_dust fog_bank "
+    "hp_9999_red hp_9999_gold hp_1_gray hp_1_red hp_400_blue hp_1200_purple flaming_greatsword "
+    "vfx_sword_sparks vfx_energy_blast vfx_rain vfx_swap_lightning vfx_gold_aura vfx_sword_shatter "
+    "badge_f_rank badge_f_absorb badge_s_rank badge_legendary badge_mythic badge_unknown "
+    "wooden_stick wooden_stick_cracked lightning_katana dragon_axe mythic_greatsword world_eater_blade "
+    "awakening_crystal vfx_mythic_charge vfx_absorb_vortex sky_raid_portal vfx_city_explosion "
+    "vfx_charge_orb vfx_sky_beam vfx_nuke_explosion vfx_slash_cyan vfx_slash_crimson vfx_slash_gold "
+    "vfx_ground_debris vfx_sky_rift").split()}
 
 
 def build(name, parent=None):

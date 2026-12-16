@@ -115,8 +115,10 @@ hi_gold = {w.lower() for w in plan_cfg.get("highlights", {}).get("gold", [])}
 hi_red = {w.lower() for w in plan_cfg.get("highlights", {}).get("red", [])}
 for k, w in enumerate(words):
     t0 = times[k][0]
-    t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
-    text = w.strip('".,!?;:¿¡').lower()
+    nxt = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
+    # During intentional dramatic silence beats (>0.50s), clear the caption cleanly after the spoken word ends!
+    t1 = min(nxt, times[k][1] + 0.35) if (nxt - times[k][1]) > 0.50 else nxt
+    text = w.replace("\u2014", " ").replace("\u2013", " ").strip('".,!?;:¿¡ ').lower()
     if text:
         if text in hi_red:
             caps.append([t0, t1, text.upper(), "word_red"])

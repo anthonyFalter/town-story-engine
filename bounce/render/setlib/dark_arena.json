@@ -1,0 +1,12 @@
+{
+  "use": "dark-fantasy stone colosseum arena with arched walls, decorated pillars, crimson banners, tiered spectator stands, blazing torches, and iron arena gate (looks: arena_dark, mono_fog, dark_fog)",
+  "look": "arena_dark",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-16, -18, 16, 14],
+  "regions": [
+    [[-24, -24, 24, 24], "concrete"]
+  ],
+  "lanes": [[-16, -16, 16, -16], [-16, 12, 16, 12]],
+  "spots": [[-16, -12, -75], [-16, -4, -90], [16, -12, 75], [16, -4, 90], [-14, -18, -30], [14, -18, 30]]
+}

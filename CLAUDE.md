@@ -55,6 +55,14 @@ Full rules: **bounce/STORY_PIPELINE.md** and **my-notes/what-works.md**. Read bo
 - **Horror / supernatural scripts:** use the Horror kit (`horror_town`, `city_aerial_fog`, `shadow_giant`, dynamic VFX,
   `dark_fog`/`mono_fog`/`twilight_fog`, `vignette`, `flashes`, and `ots`/`dutch`/`crash`/`whip`/`shake` camera modifiers;
   see `bounce/STORY_PIPELINE.md` and `examples/horror_zero_card/plan.json`).
+- **Anime battle / power-fantasy scripts:** use real CC0 3D weapons (`assets/gltf/weapons_cc0_candidates/`, preview new
+  3rd-party assets with the user first), clean Roblox Studio lighting (`battlegrounds_city`, `battlegrounds_aerial`,
+  `dark_arena` — low bloom, zero washout), fluid multi-hit combat verbs (`combo_clash`, `combo_flurry`, `slash`, `parry`,
+  `knockback`, `sky_charge` + `sky_pan`/`zoom_out`), sleek vanishing crescent slashes (`vfx_slash_*`), `vfx_nuke_explosion`,
+  and 4-stage boss portal buildups (`vfx_sky_rift` -> `sky_raid_portal` -> emerging `raid_boss`; see `examples/f_rank_stick/plan.json`).
+- **Pacing & captions:** keep natural `1.00×` narrator speed with balanced pauses (no rushed speedup, no over-long dead-air
+  gaps near the end), zero em-dashes (`—`) in captions, and automatic fit-to-width caption scaling (`post.py`). Always plan
+  major changes first and inspect a fast `preview` before running `final`.
 - **Music:** `settings.json` has `"music_db": 120` by default (clean voiceover + SFX with zero music bed, because the
   user overlays their own music in post-production).
 - **No overlaps, no back-of-head shots, nothing blocked or tiny.** `check` reports all of it.

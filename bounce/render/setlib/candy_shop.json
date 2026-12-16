@@ -1,0 +1,9 @@
+{
+  "use": "inside the glowing neon candy shop with candy jars, counter, rule board, and purple mystery jar",
+  "look": "room",
+  "surface": "tile",
+  "ambience": ["amb_house", 34],
+  "stage": [-12, -4.0, 12, 8.0],
+  "lanes": [],
+  "spots": []
+}

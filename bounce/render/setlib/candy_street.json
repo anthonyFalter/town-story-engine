@@ -1,0 +1,9 @@
+{
+  "use": "Maple Street outside the glowing neon candy shop on a foggy suburban street",
+  "look": "night",
+  "surface": "concrete",
+  "ambience": ["amb_street", 30],
+  "stage": [-16, -4.5, 16, 4.0],
+  "lanes": [[-60, -2.5, 60, -2.5], [-60, 2.8, 60, 2.8]],
+  "spots": [[-13, -3.5, 25], [13, -3.5, -25]]
+}

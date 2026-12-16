@@ -763,6 +763,33 @@ def jerk(cam, t, x=0.33, y=0.0, frames=1):
     return t + frames * F
 
 
+def sky_pan(cam, t0, delay=0.60, dur=0.55, dz=24.0, el_delta=-14.0):
+    """Anime delayed vertical pan up into the sky: holds camera steady on the ground for `delay` sec while
+    the fighter rockets out the top of frame, then smoothly pans up `dz` studs and tilts up `el_delta` deg."""
+    def o(tt):
+        u = (tt - (t0 + delay)) / max(0.05, dur)
+        if u <= 0.0:
+            return {}
+        u = min(1.0, u)
+        s = u * u * (3.0 - 2.0 * u)
+        return dict(dz=dz * s, el=el_delta * s)
+    rig(cam).off(o)
+    return t0 + delay + dur
+
+
+def zoom_out(cam, t0, dur=1.4, dist_mult=3.8):
+    """Extreme physical dolly pull-out (zooms camera `dist_mult`x further away, e.g. outside city bounds)."""
+    def z(tt):
+        u = (tt - t0) / max(0.05, dur)
+        if u <= 0.0:
+            return 0.0
+        u = min(1.0, u)
+        s = u * u * (3.0 - 2.0 * u)
+        return -math.log(1.0 + (dist_mult - 1.0) * s)
+    rig(cam).zoom(z, dolly=0.92)
+    return t0 + dur
+
+
 def shake(cam, t0, t1, amp=None, vamp=None, seed=7):
     """Scream shake from t0 to t1 (V3 f86-102): a NEW random offset every 1-2 fr, |x| spread 0.2-2.4 % of
     frame width (frame-to-frame jumps 0-14 px at 270, mean ~4), +-1.1 % of height vertically, direction flips
