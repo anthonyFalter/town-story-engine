@@ -113,6 +113,12 @@ PROPS = {
     "vfx_sword_shatter": dict(size=(0.6, 0.6, 0.6)),
     # F-Rank Stick / Battlegrounds kit (2026-12-15)
     "badge_f_rank":       dict(size=(2.8, 0.2, 0.93)),
+    "num_zero":           dict(size=(1.6, 0.2, 1.14)),
+    "num_999":            dict(size=(3.4, 0.2, 1.52)),
+    "num_1000_gold":      dict(size=(4.0, 0.2, 1.58)),
+    "tag_pain_absorbed":  dict(size=(4.8, 0.2, 1.90)),
+    "ui_limit_reached":   dict(size=(5.6, 0.2, 2.08)),
+    "backpack":           dict(size=(1.4, 0.8, 1.6)),
     "badge_f_absorb":     dict(size=(3.6, 0.2, 1.20)),
     "badge_s_rank":       dict(size=(3.0, 0.2, 1.00)),
     "badge_legendary":    dict(size=(3.6, 0.2, 1.20)),
@@ -137,6 +143,15 @@ PROPS = {
     "vfx_slash_gold":     dict(size=(0.6, 0.6, 0.6)),
     "vfx_ground_debris":  dict(size=(0.6, 0.6, 0.6)),
     "vfx_sky_rift":       dict(size=(18.0, 2.0, 24.0)),
+    # Second Knock psychological horror kit (2026-12-16)
+    "cookie_plate":       dict(size=(1.8, 1.8, 0.55), hand=True, grip=(0.0, 0.10, -1.85), hold_rot=(-90.0, 0.0, 0.0)),
+    "broken_blue_mug":    dict(size=(2.8, 2.4, 0.9)),
+    "grocery_bag":        dict(size=(1.1, 1.5, 1.9), hand=True, grip=(0.0, -0.35, -1.65), hold_rot=(-90.0, 0.0, 0.0)),
+    "bedroom_door_leaf":  dict(size=(4.0, 0.35, 7.6)),
+    "vfx_knock_ripple":   dict(size=(0.6, 0.6, 0.6)),
+    "vfx_dust_motes":     dict(size=(0.6, 0.6, 0.6)),
+    "vfx_shadow_tendrils": dict(size=(0.6, 0.6, 0.6)),
+    "vfx_knock_dust":     dict(size=(0.6, 0.6, 0.6)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
@@ -144,6 +159,8 @@ HAND = {k for k, v in PROPS.items() if v.get("hand")}
 SURFACES = {
     "dining_room": {"dining_table": (-10.0, -8.4, 10.0, -3.6, 3.05)},
     "bedroom": {"desk": (8.7, -0.5, 11.6, 5.3, 3.15), "bed": (-11.4, -8.0, -5.4, 2.0, 2.5)},
+    "knock_bedroom": {"desk": (8.5, -5.2, 11.4, 0.2, 3.02), "bed": (-11.6, -5.8, -7.8, 1.8, 2.05), "nightstand": (-11.6, -8.3, -9.5, -6.5, 2.2)},
+    "knock_kitchen": {"dining_table": (-7.5, -6.0, 2.5, -1.0, 2.85), "counter": (-11.5, -10.5, 11.5, -7.5, 3.45)},
     "cafeteria": {"caf_table_l": (-26.0, 3.8, -17.0, 6.2, 3.1), "caf_table_r": (17.0, 3.8, 26.0, 6.2, 3.1)},
     "map_room": {"desk": (-4.0, -4.4, 4.0, -1.6, 3.1)},
     "candy_shop": {"counter": (-9.0, -7.2, 9.0, -4.8, 2.6), "pedestal": (2.5, -10.8, 5.5, -8.8, 3.2)},
@@ -153,6 +170,8 @@ SURFACES = {
 # Seats per set: name -> (x, y, yaw, h). yaw = the way the sitter faces (0 = toward the camera side +y).
 SEATS = {
     "dining_room": {"chair%d" % (i + 1): (x, -10.0, 0.0, 1.55) for i, x in enumerate((-8, -4, 0, 4, 8))},
+    "knock_bedroom": {"bed": (-4.0, -2.0, -90.0, 2.15), "desk_chair": (5.2, -3.0, 90.0, 1.75)},
+    "knock_kitchen": {"chair1": (-5.0, -6.8, 0.0, 1.55), "chair2": (0.0, -6.8, 0.0, 1.55)},
     "park": {"bench%d" % (i + 1): (x, -4.6, 0.0, 1.45) for i, x in enumerate((-22.0, -6.0, 10.0, 34.0))},
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},

@@ -1,0 +1,12 @@
+{
+  "use": "bright readable cozy night hospital room with hospital bed, glowing ECG heart monitor, IV stand, flower vase, warm amber bedside lamp, and tall starry night window overlooking the town",
+  "look": "starry_night",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-8.5, -5.5, 8.5, 5.5],
+  "regions": [
+    [[-12, -9, 12, 9], "tile"]
+  ],
+  "lanes": [],
+  "spots": []
+}

@@ -89,6 +89,16 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["starry_night"] = dict(  # Gelo-style luminous twilight indigo night: rich sky gradient, readable ambient, zero black void
+    exposure=0.22, sat=1.16, contrast=0.06, lift=(0.01, 0.015, 0.03),
+    bloom=0.32, bloom_threshold=1.0, bloom_size=0.55,
+    haze=dict(color="#243866", start=65.0, scale=150.0, max=0.55),
+    dof=((18.0, 0.0), (10.0, 2.5), (5.5, 5.0)),
+    sun=dict(energy=2.4, elev=42.0, az=-35.0, color="#cfe0ff", angle=3.0),
+    ambient=dict(color="#6c86d8", strength=0.82),
+    sky=[(0.0, "#334d8a"), (0.12, "#243a70"), (0.38, "#162652"), (0.75, "#0d1838"), (1.0, "#080f26")],
+    clouds=[(0.5, "#2b427a"), (0.75, "#5c7ab8")],
+    night=True)
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 LOOKS["dark_fog"] = dict(      # pitch-black fog rolling over town: moody horror contrast + warm practical streetlamps
@@ -100,6 +110,17 @@ LOOKS["dark_fog"] = dict(      # pitch-black fog rolling over town: moody horror
     ambient=dict(color="#3d4b7a", strength=0.62),
     sky=[(0.0, "#090c14"), (0.3, "#121826"), (1.0, "#04060a")],
     clouds=[(0.5, "#141c2c"), (0.8, "#1e293d")],
+    night=True,
+)
+LOOKS["horror_night"] = dict(  # moody moonlit psychological horror: eerie blue-black shadows with 100% readable backgrounds & faces
+    exposure=0.22, sat=0.95, contrast=0.08, lift=(0.015, 0.018, 0.028),
+    bloom=0.28, bloom_threshold=1.35, bloom_size=0.40,
+    haze=dict(color="#131c2e", start=18.0, scale=42.0, max=0.80),
+    dof=((18.0, 0.4), (10.0, 2.2), (5.5, 4.0)),
+    sun=dict(energy=1.85, elev=36.0, az=28.0, color="#9ab8f5", angle=2.5),
+    ambient=dict(color="#3d5285", strength=0.82),
+    sky=[(0.0, "#0b1120"), (0.35, "#111b30"), (1.0, "#050812")],
+    clouds=[(0.45, "#162238"), (0.8, "#22324f")],
     night=True,
 )
 LOOKS["mono_fog"] = dict(      # time-freeze monochrome: crisp B&W high-contrast without blowing out the 0 card
@@ -1340,7 +1361,9 @@ def prop(p, fps=24):
                                               "vfx_mythic_charge", "vfx_absorb_vortex", "sky_raid_portal",
                                               "vfx_city_explosion", "vfx_charge_orb", "vfx_sky_beam",
                                               "vfx_nuke_explosion", "vfx_slash_cyan", "vfx_slash_crimson",
-                                              "vfx_slash_gold", "vfx_ground_debris", "vfx_sky_rift"):
+                                              "vfx_slash_gold", "vfx_ground_debris", "vfx_sky_rift",
+                                              "vfx_knock_ripple", "vfx_dust_motes",
+                                              "vfx_shadow_tendrils", "vfx_knock_dust"):
             n_fr = max(72, int(round(fps * 16.0)))
             lights = [o for o in _all_children(r) if o.type == "LIGHT"]
             base_loc = tuple(r.location)
@@ -1569,6 +1592,71 @@ def prop(p, fps=24):
                     r.keyframe_insert("scale", frame=fi)
                     r.keyframe_insert("location", frame=fi)
                     r.keyframe_insert("rotation_euler", frame=fi)
+                elif pname == "vfx_knock_ripple":
+                    # Rapid horror sonic-ripple burst on each knock (expands 0.18 -> 1.65 over 10 frames then vanishes!)
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    age = fi - f0
+                    if 0 <= age <= 10:
+                        u = age / 10.0
+                        sc = base_sc * (0.20 + 1.45 * (1.0 - (1.0 - u) ** 2))
+                        r.scale = (sc, sc, sc)
+                        for lo in lights:
+                            lo.data.energy = 40.0 * max(0.0, 1.0 - u * 1.15)
+                            lo.data.keyframe_insert("energy", frame=fi)
+                    else:
+                        r.scale = (0.001, 0.001, 0.001)
+                        for lo in lights:
+                            lo.data.energy = 0.0
+                            lo.data.keyframe_insert("energy", frame=fi)
+                    r.keyframe_insert("scale", frame=fi)
+                elif pname == "vfx_dust_motes":
+                    # Gentle atmospheric drift in moonlight / porch light
+                    r.location = (
+                        base_loc[0] + 0.35 * math.sin(fi * 0.04),
+                        base_loc[1] + 0.20 * math.cos(fi * 0.03),
+                        base_loc[2] + 0.25 * math.sin(fi * 0.05 + 1.1),
+                    )
+                    r.keyframe_insert("location", frame=fi)
+                elif pname == "vfx_shadow_tendrils":
+                    # Slow sinister writhing shadow growth behind the Doppelganger
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    u = max(0.0, min(1.0, (fi - f0) / max(1.0, fps * 0.75)))
+                    sc = base_sc * (0.25 + 0.85 * u)
+                    r.scale = (sc * (1.0 + 0.06 * math.sin(fi * 0.45)), sc, sc * (0.85 + 0.25 * u + 0.08 * math.cos(fi * 0.35)))
+                    r.rotation_euler = (0.0, 0.0, math.radians(math.sin(fi * 0.22) * 8.0))
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("rotation_euler", frame=fi)
+                    for lo in lights:
+                        lo.data.energy = 85.0 * u * (0.85 + 0.15 * math.sin(fi * 0.7))
+                        lo.data.keyframe_insert("energy", frame=fi)
+                elif pname == "vfx_knock_dust":
+                    # Fast 10-frame plaster/dust puff burst on door/window impact
+                    t0 = 0.0
+                    for vt, vv in p.get("vis", []):
+                        if vv:
+                            t0 = vt
+                            break
+                    f0 = max(1, int(round(t0 * fps)) + 1)
+                    age = fi - f0
+                    if 0 <= age <= 10:
+                        u = age / 10.0
+                        sc = base_sc * (0.30 + 1.35 * (1.0 - (1.0 - u) ** 2))
+                        r.scale = (sc, sc * 0.6, sc)
+                        r.location = (base_loc[0], base_loc[1] + 0.35 * u, base_loc[2] - 0.25 * u)
+                    else:
+                        r.scale = (0.001, 0.001, 0.001)
+                    r.keyframe_insert("scale", frame=fi)
+                    r.keyframe_insert("location", frame=fi)
         elif p.get("kind") == "lib" and pname == "vfx_teleport_smoke":
             # Dramatic billowing burst expansion & dissipation over ~1.0s from its show time
             t0 = 0.0

@@ -1,0 +1,12 @@
+{
+  "use": "vibrant riverside town stone bridge at golden sunset or starry indigo night: pastel houses across the water, white Town Clock Tower landmark, flower planters, trees, warm amber lanterns, and lonely wooden bench",
+  "look": "dusk",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-16, -5.5, 16, 5.5],
+  "regions": [
+    [[-55, -8, 55, 8], "concrete"]
+  ],
+  "lanes": [[-36, -2.5, 36, -2.5], [-36, 3.2, 36, 3.2]],
+  "spots": [[-11, -3.5, 15], [11, -3.5, -15], [-16, -2.5, 25], [16, -2.5, -25]]
+}

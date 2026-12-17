@@ -470,6 +470,9 @@ def build_beat(plan, i):
             _sink_layer(actors[name])
             if BELLY:
                 girth_to(actors[name], 0.0, pl[3] / GIRTH_AT, 0.0)
+    for name, f_ in (b.get("faces") or {}).items():     # "faces": {"noah": "sad_soft"} = starting face at t=0
+        if name in actors:
+            actors[name].face(0.0, f_)
     for name, st in (b.get("bugs") or {}).items():      # "bugs": {"lily": 2} = starts the beat at that bug stage
         if name in actors:
             actors[name].bug_start = float(st)
@@ -478,6 +481,10 @@ def build_beat(plan, i):
         if name in actors:
             actors[name].fly_start = float(h)
             fly_to(actors[name], 0.0, float(h), 0.0)
+    for name, z_h in (b.get("elevated") or {}).items():  # "elevated": {"fake_theo": 11.25} = steady 2nd-floor elevation
+        if name in actors:
+            _zh = float(z_h)
+            actors[name].layer(lambda _a, _t, _z=_zh: {"root.z": _z})
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
@@ -861,10 +868,14 @@ def build_beat(plan, i):
         ys = [a.value("root.y", 0) for a in actors.values()] or [0]
         ko = (min(xs) - 8, min(ys) - 4, max(xs) + 8, max(ys) + 4)
         avoid = tuple(set(cast.values()))           # extras never look like a story character
+        cfaces = b.get("crowd_faces")
+        cgait = b.get("crowd_gait", "walk")
+        cspeed = b.get("crowd_speed", 4.6)
         if life[0]:
-            crowd.walkers(S, 0.0, dur, n=life[0], seed=11 + i, keep_out=ko, avoid=avoid)
+            crowd.walkers(S, 0.0, dur, n=life[0], seed=11 + i, keep_out=ko, avoid=avoid,
+                          gait=cgait, speed=cspeed, faces=cfaces)
         if life[1]:
-            crowd.groups(S, 0.0, dur, n=life[1], seed=61 + i, avoid=avoid)
+            crowd.groups(S, 0.0, dur, n=life[1], seed=61 + i, avoid=avoid, faces=cfaces)
     if b.get("bus") is not None:
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):

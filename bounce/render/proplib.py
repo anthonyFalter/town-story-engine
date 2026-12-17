@@ -1265,6 +1265,39 @@ def badge_f_rank(k):
     _rank_badge_panel(k, "badge_f_rank.png", width=2.8, height=0.93, emit_str=1.25)
 
 
+def num_zero(k):
+    _rank_badge_panel(k, "num_zero.png", width=1.6, height=1.14, emit_str=1.55,
+                      light_col=(0.88, 0.94, 1.0), light_energy=180.0)
+
+
+def num_999(k):
+    _rank_badge_panel(k, "num_999.png", width=3.4, height=1.52, emit_str=2.8,
+                      light_col=(1.0, 0.16, 0.18), light_energy=950.0)
+
+
+def num_1000_gold(k):
+    _rank_badge_panel(k, "num_1000_gold.png", width=4.0, height=1.58, emit_str=3.6,
+                      light_col=(1.0, 0.84, 0.22), light_energy=1800.0)
+
+
+def tag_pain_absorbed(k):
+    _rank_badge_panel(k, "tag_pain_absorbed.png", width=4.8, height=1.90, emit_str=3.4,
+                      light_col=(1.0, 0.84, 0.22), light_energy=1600.0)
+
+
+def ui_limit_reached(k):
+    _rank_badge_panel(k, "ui_limit_reached.png", width=5.6, height=2.08, emit_str=3.6,
+                      light_col=(0.76, 0.28, 1.0), light_energy=1800.0)
+
+
+def backpack(k):
+    """Chunky Roblox-style dark slate school backpack."""
+    k.box((1.35, 0.72, 1.55), (0, 0, 0.78), "#1e293b", rough=0.65, bevel=0.10)
+    k.box((1.10, 0.28, 0.72), (0, 0.42, 0.50), "#334155", rough=0.60, bevel=0.07)
+    k.box((0.96, 0.06, 0.08), (0, 0.56, 0.78), "#94a3b8", rough=0.35, bevel=0.01)
+    k.box((0.32, 0.14, 0.22), (0, 0, 1.62), "#0f172a", rough=0.65, bevel=0.04)
+
+
 def badge_f_absorb(k):
     _rank_badge_panel(k, "badge_f_absorb.png", width=3.6, height=1.20, emit_str=1.35)
 
@@ -1748,6 +1781,148 @@ def vfx_sky_rift(k):
     lob.location = (0, 6.0, 1.0)
 
 
+def _bind_food_tex(holder):
+    tex_path = os.path.join(ROOT_DIR, "assets", "gltf", "food", "Textures", "colormap.png")
+    if not os.path.exists(tex_path):
+        return
+    img = bpy.data.images.load(tex_path, check_existing=True)
+    for o in [holder] + list(holder.children_recursive):
+        if o.type == "MESH" and o.data:
+            for m in o.data.materials:
+                if m and m.use_nodes:
+                    for n in m.node_tree.nodes:
+                        if n.type == "TEX_IMAGE":
+                            n.image = img
+                        elif n.type == "BSDF_PRINCIPLED":
+                            n.inputs["Roughness"].default_value = 0.55
+
+
+def cookie_plate(k):
+    """Hand-held ceramic plate stacked with chocolate-chip cookies (Kenney CC0 food GLBs)."""
+    h_p = k.glb("assets/gltf/food/plate.glb", loc=(0.0, 0.0, 0.0), scale=2.0)
+    _bind_food_tex(h_p)
+    for cx, cy, cz, yaw in ((-0.26, -0.14, 0.16, 15), (0.26, -0.10, 0.16, -25), (0.0, 0.22, 0.16, 40), (0.0, 0.0, 0.30, 5)):
+        h_c = k.glb("assets/gltf/food/cookie.glb", loc=(cx, cy, cz), rot=(0, 0, yaw), scale=2.2)
+        _bind_food_tex(h_c)
+
+
+def broken_blue_mug(k):
+    """Shattered favorite blue ceramic mug on the kitchen floor with ceramic shards and dark spill puddle."""
+    # Dark coffee/tea spill puddle on floor
+    k.cyl(1.35, 0.04, (0.1, 0.0, 0.02), "#3b2314", sides=20, rough=0.12, bevel=0.0)
+    # Tilted blue mug (Kenney CC0 mug.glb overridden to vibrant cobalt blue ceramic)
+    k.glb("assets/gltf/food/mug.glb", loc=(-0.25, 0.10, 0.36), rot=(82, 18, -32), scale=2.6, color="#2563eb", rough=0.18)
+    # Scattered broken blue ceramic shards + white inner fracture edges
+    shards = [
+        (0.85, -0.45, 0.08, (0.48, 0.32, 0.08), (12, 8, 35), "#2563eb"),
+        (0.55, 0.62, 0.07, (0.38, 0.26, 0.07), (-8, 15, -42), "#3b82f6"),
+        (-0.88, -0.52, 0.07, (0.44, 0.28, 0.07), (10, -14, 65), "#1d4ed8"),
+        (0.20, -0.82, 0.06, (0.30, 0.22, 0.06), (6, 12, 18), "#e2e8f0"),
+        (-0.62, 0.78, 0.06, (0.32, 0.20, 0.06), (-12, -8, -70), "#60a5fa"),
+        (1.05, 0.25, 0.05, (0.24, 0.18, 0.05), (4, 6, 110), "#2563eb"),
+    ]
+    for x, y, z, sz, rot, col in shards:
+        k.box(sz, (x, y, z), col, rot=rot, rough=0.22, bevel=0.02)
+
+
+def grocery_bag(k):
+    """Paper grocery bag with groceries peeking out (Kenney CC0 food GLB)."""
+    h_b = k.glb("assets/gltf/food/bag.glb", loc=(0.0, 0.0, 0.0), scale=2.8)
+    _bind_food_tex(h_b)
+    # Subtle colorful groceries peeking out top (greens + baguette + milk carton)
+    k.cyl(0.18, 0.95, (-0.22, 0.06, 1.65), "#d97706", rot=(12, -16, 0), sides=12, rough=0.7)
+    k.sphere(0.24, (0.22, -0.05, 1.68), "#22c55e", scale=(1.1, 0.9, 1.2), rough=0.75)
+    k.box((0.36, 0.36, 0.55), (0.05, 0.18, 1.60), "#f8fafc", rot=(0, 8, 15), rough=0.35, bevel=0.03)
+
+
+def bedroom_door_leaf(k):
+    """Detailed dark-wood paneled bedroom door hinged at x=0 (width 4.0, height 7.6) with brass knob & deadbolt."""
+    wood = "#5c3a21"
+    panel = "#4a2e1a"
+    brass = "#facc15"
+    # Main door slab (x from 0 to 4.0 so hinge is at x=0)
+    k.box((4.0, 0.26, 7.6), (2.0, 0.0, 3.8), wood, rough=0.52, bevel=0.04)
+    # Recessed decorative upper and lower wood panels on both sides
+    for sy in (-0.12, 0.12):
+        k.box((2.8, 0.06, 2.7), (2.0, sy, 5.55), panel, rough=0.58, bevel=0.02)
+        k.box((2.8, 0.06, 2.5), (2.0, sy, 1.95), panel, rough=0.58, bevel=0.02)
+    # Brass doorknob + lock deadbolt on right edge (x = 3.5)
+    for sy in (-0.24, 0.24):
+        k.sphere(0.16, (3.45, sy, 3.55), brass, rough=0.22)
+        k.cyl(0.12, 0.08, (3.45, sy * 0.72, 4.15), brass, rot=(90, 0, 0), sides=16, rough=0.25)
+
+
+def vfx_knock_ripple(k):
+    """Expanding eerie sonic shock-ring ripple bursting from a door or window glass on every KNOCK!"""
+    r1 = k.torus(1.35, 0.045, (0.0, 0.0, 0.0), "#f8fafc", rot=(90, 0, 0), seg=32, ring=8)
+    _apply_glow(r1, "knock_r1", "#f8fafc", 2.4, 0.78)
+    r2 = k.torus(2.05, 0.032, (0.0, 0.04, 0.0), "#ef4444", rot=(90, 0, 0), seg=32, ring=8)
+    _apply_glow(r2, "knock_r2", "#ef4444", 2.1, 0.58)
+    lt = bpy.data.lights.new(k.name + "_pt", "POINT")
+    lt.energy = 35.0
+    lt.color = (1.0, 0.78, 0.78)
+    lob = bpy.data.objects.new(k.name + "_pt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0.0, 0.4, 0.0)
+
+
+def vfx_dust_motes(k):
+    """Subtle floating atmospheric dust motes drifting in moonlight or porch-light beams."""
+    rng = random.Random(2026)
+    for i in range(16):
+        px = rng.uniform(-6.5, 6.5)
+        py = rng.uniform(-4.5, 3.0)
+        pz = rng.uniform(4.2, 8.2)
+        r = rng.uniform(0.016, 0.032)
+        ob = k.sphere(r, (px, py, pz), "#cbd5e1", rough=0.2)
+        _apply_glow(ob, f"mote_{i}", "#94a3b8", 1.1, 0.35)
+
+
+def vfx_shadow_tendrils(k):
+    """Creeping pitch-black shadow smoke & jagged dark tendrils rising behind the Doppelganger."""
+    dark_m = S.mat("vfx_sh_dark", "#050308", 0.95)
+    # Writhing dark tendrils curving upward behind the antagonist
+    specs = [
+        (-1.4, -0.8, 1.8, (0.36, 0.36, 3.6), (8, -18, 12)),
+        (1.5, -0.9, 2.1, (0.34, 0.34, 4.0), (-6, 20, -10)),
+        (-2.2, -1.1, 2.8, (0.28, 0.28, 3.8), (12, -28, 22)),
+        (2.3, -1.0, 2.6, (0.26, 0.26, 3.5), (-10, 26, -18)),
+        (0.0, -1.2, 3.6, (0.45, 0.35, 4.2), (6, 0, 0)),
+        (-0.8, -1.0, 4.4, (0.24, 0.24, 2.8), (-14, -15, 8)),
+        (0.9, -1.0, 4.3, (0.24, 0.24, 2.8), (14, 15, -8)),
+    ]
+    for i, (x, y, z, sz, rot) in enumerate(specs):
+        ob = k.box(sz, (x, y, z), "#050308", rot=rot, rough=0.95, bevel=0.08)
+        ob.data.materials.clear()
+        ob.data.materials.append(dark_m)
+    # Dark shadowy mist clouds at feet/shoulders
+    for j, (x, y, z, r) in enumerate(((-1.2, -0.6, 0.9, 1.3), (1.2, -0.6, 1.0, 1.3), (0.0, -0.9, 2.6, 1.6))):
+        ob = k.sphere(r, (x, y, z), "#06040a", scale=(1.2, 0.7, 1.1), rough=0.95)
+        _apply_glow(ob, f"sh_mist_{j}", "#09040e", 0.15, 0.55)
+    # Subtle eerie under-chin crimson/cold dread rim light
+    lt = bpy.data.lights.new(k.name + "_dread", "POINT")
+    lt.energy = 85.0
+    lt.color = (0.95, 0.14, 0.18)
+    lob = bpy.data.objects.new(k.name + "_dread", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0.0, 1.4, 2.2)
+
+
+def vfx_knock_dust(k):
+    """Grounded horror plaster/dust puff bursting off a struck door or window frame (no neon rings)."""
+    rng = random.Random(77)
+    for i in range(10):
+        ang = 2.0 * math.pi * i / 10.0
+        dist = rng.uniform(0.35, 1.15)
+        px = math.cos(ang) * dist
+        pz = math.sin(ang) * dist
+        r = rng.uniform(0.14, 0.28)
+        ob = k.sphere(r, (px, 0.12, pz), "#94a3b8", scale=(1.1, 0.45, 1.1), rough=0.9)
+        _apply_glow(ob, f"kdust_{i}", "#64748b", 0.35, 0.38)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -1764,7 +1939,10 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "wooden_stick wooden_stick_cracked lightning_katana dragon_axe mythic_greatsword world_eater_blade "
     "awakening_crystal vfx_mythic_charge vfx_absorb_vortex sky_raid_portal vfx_city_explosion "
     "vfx_charge_orb vfx_sky_beam vfx_nuke_explosion vfx_slash_cyan vfx_slash_crimson vfx_slash_gold "
-    "vfx_ground_debris vfx_sky_rift").split()}
+    "vfx_ground_debris vfx_sky_rift "
+    "cookie_plate broken_blue_mug grocery_bag bedroom_door_leaf vfx_knock_ripple vfx_dust_motes "
+    "vfx_shadow_tendrils vfx_knock_dust "
+    "num_zero num_999 num_1000_gold tag_pain_absorbed ui_limit_reached backpack").split()}
 
 
 def build(name, parent=None):

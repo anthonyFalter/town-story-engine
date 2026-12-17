@@ -4,20 +4,25 @@ Read this file before staging or rendering any new video.
 
 ## Workflow & Pacing
 - **Plan first on major changes, and always render a fast `preview` (`540x960`) before `final` (`1080x1920`).** Visually inspect the preview contact sheets and get user approval before running the long final render.
-- **Natural 1.00× narrator pacing (never rushed):** avoid crushing all pauses down to `0.22s` or speeding up the voice with `atempo` when the story has big action/reveal beats. Use natural `1.00×` speed (`max_pause ~0.45s`) with balanced dramatic silence holds for explosions and reveals — but keep ending gaps crisp (~`0.45–0.55s` added, never `1.5–2.0s` dead air that feels like a false cliffhanger).
-- **Clean captions (zero em-dashes, zero edge overflow):** never leave joined em-dashes (`—`) in `script.txt` or `plan.json` (replace with clean commas/spaces so every word pops one-by-one). `bounce/tools/post.py` auto-scales long tokens (e.g., `TRIPLE-QUESTION-MARK`, `WORLD-EATER`) inside an `86%` safe width margin, and `bounce/tools/story_render.py` strips stray `—`/`–` and clears stale captions during silent cinematic holds.
+- **Shorts Retention Calibration (Beat the 1K Seed Ceiling):**
+  - Target **28–38 seconds** (~95–115 words) until channel Stayed-to-Watch (VVSA) consistently exceeds `72%+` and APV exceeds `90%+`.
+  - **0–2s Hook (Mute Test):** First line `<= 10 words`, starts at `0.0s`, immediate full-body motion + unmistakable visual contrast readable with sound off.
+  - **Pattern interrupts every 2–3s** (angle change, lighting shift, SFX, expression change, prop action) using *"but," "so," "until," "instead"* escalation — zero filler, zero dead air.
+  - **0.5s silence/tension drop** right before the main twist, plus a **seamless grammatical loop** baked into the final line so replay connects directly into `0:00` (while still leaving a Part 2 cliffhanger).
+- **Natural 1.00× narrator pacing (never rushed, always easy to read):** keep natural `1.00×` speed (never speed up to the point one-word captions are hard to read), with crisp transitions and zero long dead-air gaps.
+- **Clean captions (zero em-dashes, zero edge overflow):** never leave joined em-dashes (`—`) in `script.txt` or `plan.json` (replace with clean commas/spaces so every word pops one-by-one). `bounce/tools/post.py` auto-scales long tokens inside an `86%` safe width margin, and `bounce/tools/story_render.py` strips stray `—`/`–` and clears stale captions during silent cinematic holds.
 
 ## Audio & Music
 - **No background music by default (`"music_db": 120` in `settings.json`).** The creator overlays their own music track in post-production. Export clean **Voiceover + Foley + Action/Horror SFX** with digital-zero music (`bed_rms_db: -180.0`) unless the user explicitly asks to include music.
 
 ## Visual Quality, Lighting & 3rd-Party CC0 Assets
-- **Clean, crisp Roblox Studio look (Disnats Official style — no bloom washout):** keep environments bright/readable with distinct sets per scene (never reuse one static environment for the entire video). Keep neon bloom low (`0.08`, threshold `1.80` in `battlegrounds_neon`) and never overwrite textured `.glb` models with flat neon emission.
-- **Real 3rd-party royalty-free (CC0) 3D models — never blocky primitive weapons or cartoon monsters:**
-  - Always source commercial-use CC0 `.glb`/`.gltf` models (Quaternius, KayKit, Kenney) and **render a visual catalog preview for user approval before staging**.
-  - Approved CC0 weapons (`assets/gltf/weapons_cc0_candidates/` & `assets/gltf/stick_cc0_candidates/`): `wooden_stick` (KayKit crooked stick), `lightning_katana` (Quaternius Sword_2), `dragon_axe` (Quaternius Axe_Double_Golden), `mythic_greatsword` (Quaternius Claymore), `world_eater_blade` (Quaternius Sword_Golden), with R6 hand grip `hold_rot=(-68.0, 0.0, 0.0)`.
-  - Approved CC0 environments: `assets/gltf/battlegrounds/` (Kenney City Commercial skyscrapers for `battlegrounds_city` & `battlegrounds_aerial`), `assets/gltf/town/`, `assets/gltf/shadow_giant/`, `assets/gltf/arena/`.
-- **Horror / dark stories should look scary, never bright or cheerful:** use `dark_fog`, `twilight_fog`, `mono_fog`, or `arena_dark` looks, subtle dark `vignette`, and white/gold/crimson `flashes` in `plan.json`.
-- **Colossal, genuinely terrifying bosses:** raid bosses and monsters must feel massive and frightening (e.g., 38-stud pitch-black obsidian horned Void Titan `raid_boss` on sculpted `zombie_colossus.glb` with crimson-veined horns, burning pinpoint eyes, and razor-fanged jaw — never tiny or cartoonish).
+- **Fresh, Alive Environments & Painterly Skyboxes (Gelo Stories / `VTJLSVSIfkQ` standard — NEVER dead black voids or recycled templates):**
+  - Never default to `school_hall` corridors or boulder-throwing monsters when a story calls for fresh settings. Build bespoke, richly dressed sets with spatial landmarks (e.g., `rainy_bridge` with Town Clock Tower, pastel houses, flower planters, warm lanterns; `quiet_hospital_room` with glowing ECG monitor, starry night window, IV stand, bedside lamp).
+  - Never render night scenes as pitch-black empty voids. Use vibrant, readable skyboxes: `day` (crisp cerulean + clouds), `dusk` (golden-peach sunset), and `starry_night` (luminous twilight indigo-blue gradient + stars + readable ambient fill).
+- **Commercial-use Royalty-Free (CC0) 3rd-Party Models ONLY — NEVER source from Quaternius:**
+  - User explicitly dislikes Quaternius models. Source only from **commercial-use royalty-free CC0** sources such as **KayKit**, **Kenney**, or custom sculpted Blender sets/props, and **render a visual preview for user approval before staging**.
+  - Approved CC0 environments: `rainy_bridge`, `quiet_hospital_room`, `assets/gltf/battlegrounds/` (Kenney), `assets/gltf/town/` (Kenney).
+  - Approved CC0 boss model (non-Quaternius): KayKit CC0 `assets/gltf/kaykit_boss_cc0/Skeleton_Warrior.glb` (`kaykit_titan`).
 
 ## Anime Battle Choreography & High-Quality VFX
 - **Non-stop fluid combat (Moon Animator style — zero static "slide-transition" standing frames):**
@@ -31,14 +36,15 @@ Read this file before staging or rendering any new video.
   3. Smooth portal expansion (`sky_raid_portal` tearing open `0.04 → 2.15` over `1.55s`)
   4. Colossal boss emerging forward out of the portal core (`walk` + `z_keys` + `scale_keys`) → hero weapon lock → dead-center symmetrical dread zoom (`az: 0`, `crash_amount: 0.40`).
 
-## Character Faces & Emotions
-- **Faces must strictly match the script emotion** (e.g., `sad`/`teary`/`sob`/`cry` when mocked or terrified, `sleep` when eyes closed, `terror`/`scream` in danger, `evil`/`grin`/`smug` for bullies or smug reveals).
-- **Only use valid face PNGs from `assets/generated/faces/`** (invalid names silently fall back to the happy default):
-  `angry`, `blank`, `blushing`, `cry`, `dizzy`, `evil`, `furious`, `grin`, `happy`, `joy`, `love`, `neutral`, `pain`, `sad`, `scream`, `shock`, `sleep`, `smug`, `sob`, `sus`, `swirl_glasses`, `talk`, `teary`, `terror`, `violet_eyes`, `worried`.
-
-## Camera, Framing & Staging Rules
-- **Dynamic camera work:** keep shots `<= 2.5s` (max `3s`), mixing `wide`, `medium`, `close`, `ots`, `dutch`, `whip`, `crash`, `punch`, `kick`, `shake`, `sky_pan`, and `zoom_out`.
-- **No clipping, obstructed faces, or back-of-head shots:** run `py -3.12 make_video.py check <name>` and confirm **`0 problem(s)`** before rendering. Always check contact sheets for raised arms/weapons blocking faces or lingering VFX obscuring the sky.
+## Character Faces, Lively Animation & Camera Framing
+- **Expressive Anime-Roblox Faces ONLY (NEVER dead wide-eyed idle stares):**
+  - Always use the upgraded expressive face set in `assets/generated/faces/` (`idle_calm`, `sad_soft`, `teary_eyes`, `cry_real`, `sob_real`, `worried_real`, `scared_real`, `scream_real`, `shock_real`, `smug_anime`, `evil_anime`, `pain_real`, `violet_glow`) via beat-level `"faces": {...}` AND `"crowd_faces": [...]` so neither main actors nor background extras revert to blank wide-eyed defaults.
+  - Avoid `do: "shock"` when a custom crying/sobbing face is wanted (use `do: "pose"` + `do: "face"` so the face isn't overwritten by the old `shock.png`).
+- **Pull the Camera Back (Wide / Medium-Wide Full-Body Default — NOT overly zoomed in):**
+  - Keep ~80–85% of shots `wide` or `medium` showing characters at **35–55% frame height** with sky, ground, props, and landmarks visible around them. Save `close` shots strictly for 1–2 devastating emotional punches.
+- **Lively Physical Animation in Every Cut (Zero Stiff Statues):**
+  - Every 1.5–2.5s shot must feature real physical body language (walking/recoiling, hunching on a bench, leaning over a bed, reaching out, collapsing, turning heads, gesturing) — never static standing characters reciting voiceover.
+- **No clipping, obstructed faces, or back-of-head shots:** run `py -3.12 make_video.py check <name>` and confirm **`0 problem(s)`** before rendering. Always visually inspect every preview contact sheet before running `final`.
 
 ## Reference Clips
 - **Anime Battlegrounds / Power Fantasy:** `examples/f_rank_stick/plan.json` (and `examples/f_rank_stick/script.txt`) — multi-hit combos, CC0 weapons, sky beam + nuclear explosion zoom-out, 4-stage Boss-Tier portal buildup, clean auto-fit captions.

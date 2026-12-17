@@ -19,7 +19,7 @@ import proplib
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "shadow_giant", "tyrant", "raid_boss")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "shadow_giant", "tyrant", "raid_boss", "kaykit_titan")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -649,6 +649,80 @@ def raid_boss(k, pose="reach"):
     return holder
 
 
+def kaykit_titan(k, pose="reach"):
+    """Colossal Horned Shadow Titan using KayKit CC0 Skeleton_Warrior.glb (100% CC0, non-Quaternius).
+    Dark obsidian armor + glowing crimson eyes directly on Skeleton_Warrior_Eyes + subtle violet rim lighting.
+    """
+    import bpy
+    path = os.path.join(ROOT_DIR, "assets", "gltf", "kaykit_boss_cc0", "Skeleton_Warrior.glb")
+    if not os.path.exists(path):
+        raise FileNotFoundError(path)
+
+    holder = bpy.data.objects.new(k.name + "_kaykit_titan", None)
+    bpy.context.scene.collection.objects.link(holder)
+    holder.parent = k.root
+
+    obsidian = _raid_boss_skin_mat("kaykit_titan_obsidian")
+    eye_mat = bpy.data.materials.get("kaykit_titan_eyes")
+    if eye_mat is None:
+        eye_mat = bpy.data.materials.new("kaykit_titan_eyes")
+        eye_mat.use_nodes = True
+        eb = eye_mat.node_tree.nodes["Principled BSDF"]
+        eb.inputs["Base Color"].default_value = (1.0, 0.18, 0.25, 1.0)
+        eb.inputs["Emission Color"].default_value = (1.0, 0.15, 0.28, 1.0)
+        eb.inputs["Emission Strength"].default_value = 18.0
+        eye_mat["no_haze"] = True
+
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new_objs = [o for o in bpy.data.objects if o not in before]
+    roots = [o for o in new_objs if o.parent is None]
+    for r in roots:
+        r.parent = holder
+        # Face +Y (toward default camera), scaled up to ~10.5 studs at scale=1.0 (so scale=2.8 -> ~29 studs tall)
+        r.rotation_euler = (0.0, 0.0, 0.0)
+        r.scale = (3.8, 3.8, 3.8)
+    for o in new_objs:
+        if o.type == "MESH":
+            o.data.materials.clear()
+            if "Eyes" in o.name:
+                o.data.materials.append(eye_mat)
+            else:
+                o.data.materials.append(obsidian)
+        elif o.type == "ARMATURE":
+            # Pose arms slightly raised if pose == "reach"
+            if pose == "reach":
+                for pb in o.pose.bones:
+                    nm = pb.name.lower()
+                    if "upperarm" in nm or "arm" in nm:
+                        pb.rotation_mode = "XYZ"
+                        pb.rotation_euler[0] -= math.radians(48)
+
+    # Subtle breathing heave
+    holder.location = (0.0, 0.0, 0.0)
+    for fr in range(0, 240, 24):
+        holder.location.z = 0.0 if (fr // 24) % 2 == 0 else 0.35
+        holder.keyframe_insert("location", index=2, frame=fr)
+
+    # Front cool key + dramatic crimson/violet rim light so silhouette pops against dark_fog
+    lt_key = bpy.data.lights.new(k.name + "_ktkey", "POINT")
+    lt_key.energy = 1200.0
+    lt_key.color = (0.80, 0.85, 1.0)
+    lob_k = bpy.data.objects.new(k.name + "_ktkey", lt_key)
+    bpy.context.scene.collection.objects.link(lob_k)
+    lob_k.parent = k.root
+    lob_k.location = (0.0, 6.5, 8.0)
+
+    lt_rim = bpy.data.lights.new(k.name + "_ktrim", "POINT")
+    lt_rim.energy = 2600.0
+    lt_rim.color = (0.78, 0.20, 1.0)
+    lob_r = bpy.data.objects.new(k.name + "_ktrim", lt_rim)
+    bpy.context.scene.collection.objects.link(lob_r)
+    lob_r.parent = k.root
+    lob_r.location = (0.0, -4.5, 9.5)
+    return holder
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -675,6 +749,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         tyrant(k, pose=(arg or "idle"))
     elif style == "raid_boss":                       # "raid_boss", "raid_boss:reach"
         raid_boss(k, pose=(arg or "idle"))
+    elif style == "kaykit_titan":                    # "kaykit_titan", "kaykit_titan:reach"
+        kaykit_titan(k, pose=(arg or "reach"))
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

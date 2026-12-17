@@ -32,7 +32,7 @@ def _pick(rng, avatars, avoid):
 
 
 def walkers(S, t0, t1, n=6, seed=1, lanes=None, avatars=None, gait="walk", avoid=("red", "mia"), speed=4.6,
-            keep_out=None):
+            keep_out=None, faces=None):
     """n extras on the lanes. keep_out=(x0, y0, x1, y1): never start inside this box (e.g. the hero's mark)."""
     info = setinfo.get(S.set)
     lanes = lanes or info["lanes"]
@@ -64,14 +64,16 @@ def walkers(S, t0, t1, n=6, seed=1, lanes=None, avatars=None, gait="walk", avoid
         d = max(1e-6, (dx * dx + dy * dy) ** 0.5)
         ex, ey = sx + dx / d * L, sy + dy / d * L
         W.walk(a, t0 + rng.uniform(0.0, 0.25), ex, ey, scene=S, gait=gait, stop_at_end=False)
-        if rng.random() < 0.5:
-            a.face(t0, rng.choice(("happy", "neutral", "smug", "blank")))
+        if faces:
+            a.face(t0, rng.choice(tuple(faces)))
+        else:
+            a.face(t0, rng.choice(("idle_calm", "happy", "smug")))
         a.extra = True
         out.append(a)
     return out
 
 
-def groups(S, t0, t1, n=3, seed=2, spots=None, avatars=None, avoid=("red", "mia")):
+def groups(S, t0, t1, n=3, seed=2, spots=None, avatars=None, avoid=("red", "mia"), faces=None):
     """Idle extras standing at spots, breathing, looking around, now and then a gesture."""
     info = setinfo.get(S.set)
     spots = list(spots or info["spots"])
@@ -91,7 +93,7 @@ def groups(S, t0, t1, n=3, seed=2, spots=None, avatars=None, avoid=("red", "mia"
             elif r < 0.7:
                 A.pose(a, tt, rng.choice(("shrug", "hips", "arms_crossed")))
             tt += rng.uniform(0.9, 1.8)
-        a.face(t0, rng.choice(("happy", "neutral", "joy", "smug")))
+        a.face(t0, rng.choice(tuple(faces)) if faces else rng.choice(("idle_calm", "happy", "smug")))
         a.extra = True
         out.append(a)
     return out
