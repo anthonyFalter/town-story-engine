@@ -2,6 +2,44 @@
 
 Read this file before staging or rendering any new video.
 
+## Latest Session Preferences (2026-12-17, `black_hands` sad story) — newest, takes priority where it overlaps older notes below
+
+**Story and script**
+- Sad or misunderstood stories should feel genuinely sad: grounded stakes, sad faces, rain or overcast moods.
+- The hook opens with "In this town, ..." and then the twist on the main character (e.g. "In this town, black hands steal years with one touch, and I was born with black hands.").
+- Anything the narration describes has to be shown clearly on screen. When a new visual appears (like the runes), add a narration line explaining it.
+- End on a cliffhanger instead of resolving everything (no MC dying right away), then "Like and subscribe for next part."
+- Keep the narrator at normal 1.00× speed so captions are easy to read, and don't use em-dashes.
+- Aim for 28–38 seconds.
+
+**Look and environments**
+- No reused school corridors or boulder-throwing monsters. Use fresh, textured sets with sky and landmarks visible (e.g. `rainy_bridge`, `quiet_hospital_room` with real CC0 Kenney furniture).
+- Keep colours muted for sad stories (`LOOKS["sad_overcast"]`, muted `starry_night`), with no neon glow or washed-out bloom.
+- Only use free-for-commercial-use (CC0) assets such as Kenney or KayKit. Never Quaternius.
+
+**Characters and props**
+- Body details like Noah's black hands are painted onto the character's skin texture (`body.png`), so they move with the arm. No floating orbs or spheres.
+- Glowing tattoos and runes are engraved into the arm texture with a glow layer (`body.png` + `body_emit.png`, e.g. `noah_rune` via `tools/gen_noah_rune_avatar.py`), not floating in front of the hand.
+- Life counters are plain floating text with no cracked boxes or glow. The main character's is red, friends' are white.
+- Use the new expressive faces (`assets/generated/faces/`), never the blank wide-eyed defaults.
+
+**Animation and camera**
+- Mostly wide and medium full-body shots. Save close-ups for one or two big emotional moments.
+- Characters move in every shot and look at whoever or whatever they're interacting with, not at the camera.
+- Hand-holding should be up close at the bedside. Keep the main character and furniture from blocking key moments like the orb transfer (place the MC behind/beside the bed, not between the camera and the action).
+- Characters who are lying down start flat on the bed (`"lying": {...}`) and don't replay the lie-down animation on each cut.
+
+**Workflow**
+- Always render a 540×960 preview, check it, and get approval before the 1080×1920 final.
+- Run `py -3.12 make_video.py check <name>` before rendering.
+- Render with `story_render.py ... --jobs 2 --music-db 120` to avoid the AMD graphics crash.
+- No background music; the creator adds their own afterwards.
+- Remind the creator to listen to the audio, since the agent can't hear it.
+
+**Reference clip:** `bounce/clips/black_hands/` (sad / misunderstood: rainy bridge + hospital room, red MC life counter vs white friends' counters, bedside orb transfer, engraved glowing forearm runes, count-up cliffhanger).
+
+---
+
 ## Workflow & Pacing
 - **Plan first on major changes, and always render a fast `preview` (`540x960`) before `final` (`1080x1920`).** Visually inspect the preview contact sheets and get user approval before running the long final render.
 - **Shorts Retention Calibration (Beat the 1K Seed Ceiling):**
