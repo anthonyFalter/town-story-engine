@@ -1,0 +1,9 @@
+{
+  "use": "suburban teen bedroom with visible back-wall bedroom door, bed, desk, and moonlit window",
+  "look": "room",
+  "surface": "wood",
+  "ambience": ["amb_house", 34],
+  "stage": [-8.5, -5.5, 6.5, 6.0],
+  "lanes": [],
+  "spots": []
+}

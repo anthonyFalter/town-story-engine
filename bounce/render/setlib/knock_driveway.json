@@ -1,0 +1,9 @@
+{
+  "use": "eerie dead-of-night 2-story suburban house and fog-shrouded driveway with lit 2nd-floor bedroom window",
+  "look": "horror_night",
+  "surface": "concrete",
+  "ambience": ["amb_night", 34],
+  "stage": [-12.0, -16.0, 12.0, 16.0],
+  "lanes": [],
+  "spots": []
+}

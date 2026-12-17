@@ -462,7 +462,7 @@ def build_beat(plan, i):
     actors = {}
     for k, name in enumerate(sorted(who)):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
-        actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
+        actors[name] = S.actor(name, avatar=(b.get("avatars") or {}).get(name, cast.get(name, name)), x=x, y=y, yaw=yaw)
         pl = b.get("place", {}).get(name) or []
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
@@ -473,6 +473,17 @@ def build_beat(plan, i):
     for name, f_ in (b.get("faces") or {}).items():     # "faces": {"noah": "sad_soft"} = starting face at t=0
         if name in actors:
             actors[name].face(0.0, f_)
+    for name, lv in (b.get("lying") or {}).items():     # "lying": {"mom": [x, y, z, yaw]} = already lying at t=0
+        if name in actors:
+            lx, ly, lz, lyaw = (list(lv) + [0.0, 0.0, 0.0, 0.0])[:4]
+            a_ = actors[name]
+            for ch_k, ch_v in (("root.x", lx), ("root.y", ly), ("root.z", lz), ("root.yaw", lyaw),
+                               ("torso.pitch", -90.0), ("torso.roll", 0.0), ("torso.twist", 0.0),
+                               ("head.nod", -12.0), ("head.turn", 0.0), ("head.tilt", 0.0),
+                               ("larm.swing", 0.0), ("rarm.swing", 0.0), ("larm.raise", 6.0), ("rarm.raise", 6.0),
+                               ("lleg.swing", 0.0), ("rleg.swing", 0.0), ("lleg.raise", 2.0), ("rleg.raise", 2.0)):
+                a_.ch[ch_k].keys = [(0.0, float(ch_v), "hold")]
+            U.sleep_layer(a_, 0.0, S.duration)
     for name, st in (b.get("bugs") or {}).items():      # "bugs": {"lily": 2} = starts the beat at that bug stage
         if name in actors:
             actors[name].bug_start = float(st)

@@ -1,0 +1,9 @@
+{
+  "use": "eerie suburban hallway with openable center bedroom doorway and dark exterior window",
+  "look": "dark_fog",
+  "surface": "wood",
+  "ambience": ["amb_house", 34],
+  "stage": [-15.0, -4.5, 15.0, 4.5],
+  "lanes": [],
+  "spots": []
+}

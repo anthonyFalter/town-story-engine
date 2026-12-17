@@ -1,0 +1,410 @@
+{
+  "cast": {
+    "noah": "noah",
+    "mom": "mom_n",
+    "vance": "vance",
+    "ben": "ben",
+    "zoe": "zoe"
+  },
+  "highlights": {
+    "gold": ["golden", "light", "never", "years", "mine", "runic", "patterns"],
+    "red": ["black", "steal", "alone", "avoid", "collapsed", "minute", "touch", "last", "away", "zero", "burned"]
+  },
+  "flashes": [
+    {"t": 18.75, "color": "#fef08a", "peak": 0.45, "half": 3.0},
+    {"t": 24.60, "color": "#fde047", "peak": 0.38, "half": 3.0}
+  ],
+  "beats": [
+    {
+      "text": "In this town, black hands steal years with one touch, and I was born with black hands.",
+      "set": "rainy_bridge",
+      "look": "sad_overcast",
+      "not_shown": {"hands": "Noah's real uncanny pitch-black veined forearms and hands"},
+      "place": {
+        "noah": [-1.5, -2.2, 0],
+        "vance": [2.8, -1.8, 10],
+        "zoe": [-6.5, -2.0, -10]
+      },
+      "faces": {
+        "noah": "sad_soft",
+        "vance": "scared_real",
+        "zoe": "shock_real"
+      },
+      "props": [
+        {
+          "prop": "clock_80_red",
+          "pos": [-1.5, -2.2, 6.2],
+          "yaw": 0,
+          "path": [[0.0, -1.5, -2.2, 0, 6.2], [1.2, -0.5, 0.5, 0, 6.2]]
+        },
+        {
+          "prop": "clock_76_white",
+          "pos": [2.8, -1.8, 6.2],
+          "yaw": 0,
+          "path": [[0.0, 2.8, -1.8, 0, 6.2], [1.5, 6.5, 2.2, 0, 6.2]]
+        },
+        {
+          "prop": "clock_84_white",
+          "pos": [-6.5, -2.0, 6.2],
+          "yaw": 0,
+          "path": [[0.0, -6.5, -2.0, 0, 6.2], [1.8, -9.2, 1.5, 0, 6.2]]
+        }
+      ],
+      "do": [
+        {"who": "noah", "do": "walk", "to": [-0.5, 0.5], "at": 0},
+        {"who": "noah", "do": "pose", "pose": {"larm.swing": 85, "rarm.swing": 85}, "at": "w2", "face": "sad_soft"},
+        {"who": "noah", "do": "face", "face": "teary_eyes", "at": "w11"},
+        {"who": "vance", "do": "scurry", "to": [6.5, 2.2], "at": 0},
+        {"who": "zoe", "do": "walk", "to": [-9.2, 1.5], "at": "w1"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["noah", "vance"], "size": "wide", "height": "chest", "az": 6, "follow": true},
+        {"at": "w5", "on": "noah", "size": "medium", "height": "chest", "az": -10, "move": "push", "amount": 0.14},
+        {"at": "w11", "on": "noah", "size": "close", "height": "chest", "az": 0, "move": "push", "amount": 0.14}
+      ],
+      "life": [1, 0],
+      "crowd_faces": ["worried_real", "scared_real"],
+      "sfx": [["rise", 0, 0.65], ["thud", "w11", 0.65]]
+    },
+    {
+      "text": "Everyone stays away, so I sit alone in the rain.",
+      "set": "rainy_bridge",
+      "look": "sad_overcast",
+      "not_shown": {"rain": "vfx_rain curtain falls across the bridge"},
+      "place": {
+        "noah": [0.0, -4.6, 0]
+      },
+      "faces": {
+        "noah": "teary_eyes"
+      },
+      "props": [
+        {"prop": "vfx_rain", "pos": [0.0, -2.0, 0.0], "yaw": 0},
+        {"prop": "clock_80_red", "pos": [0.0, -4.6, 5.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "sit", "on": "floor", "at": 0, "face": "teary_eyes"},
+        {"who": "noah", "do": "look", "nod": -20, "at": "w3"}
+      ],
+      "shots": [
+        {"at": 0, "on": "noah", "size": "wide", "height": "chest", "az": 14, "move": "pull", "amount": 0.16}
+      ],
+      "life": [2, 0],
+      "crowd_faces": ["worried_real"],
+      "sfx": [["rise", "w2", 0.35]]
+    },
+    {
+      "text": "Even my own friends cross the bridge to avoid me.",
+      "set": "rainy_bridge",
+      "look": "sad_overcast",
+      "place": {
+        "noah": [-4.5, -2.5, -45],
+        "ben": [1.2, -1.8, -30],
+        "zoe": [5.8, -2.5, -25]
+      },
+      "faces": {
+        "noah": "sad_soft",
+        "ben": "worried_real",
+        "zoe": "scared_real"
+      },
+      "props": [
+        {"prop": "vfx_rain", "pos": [0.0, 0.0, 0.0], "yaw": 0},
+        {"prop": "clock_80_red", "pos": [-4.5, -2.5, 6.2], "yaw": 0},
+        {
+          "prop": "clock_76_white",
+          "pos": [1.2, -1.8, 6.2],
+          "yaw": 0,
+          "path": [[0.0, 1.2, -1.8, 0, 6.2], [1.4, 2.8, 1.8, 0, 6.2]]
+        },
+        {
+          "prop": "clock_84_white",
+          "pos": [5.8, -2.5, 6.2],
+          "yaw": 0,
+          "path": [[0.0, 5.8, -2.5, 0, 6.2], [1.6, 7.4, 1.5, 0, 6.2]]
+        }
+      ],
+      "do": [
+        {"who": "ben", "do": "walk", "to": [2.8, 1.8], "at": 0},
+        {"who": "zoe", "do": "walk", "to": [7.4, 1.5], "at": "w1"},
+        {"who": "noah", "do": "wave", "side": "r", "at": "w2", "face": "sad_soft"},
+        {"who": "noah", "do": "face", "face": "teary_eyes", "at": "w6"},
+        {"who": "noah", "do": "look", "nod": -16, "at": "w6"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["noah", "ben"], "size": "wide", "height": "chest", "az": 32, "follow": true},
+        {"at": "w5", "on": "noah", "size": "medium", "height": "chest", "az": -10, "move": "push", "amount": 0.14}
+      ],
+      "life": [1, 0],
+      "crowd_faces": ["worried_real"],
+      "sfx": []
+    },
+    {
+      "text": "Tonight, my mom collapsed, with only one minute left.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [4.5, -1.8, 105]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "pain_real",
+        "noah": "scared_real"
+      },
+      "props": [
+        {"prop": "clock_01_red", "name": "minute", "pos": [-2.2, -3.4, 5.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "run", "to": [2.0, -2.0], "at": 0},
+        {"who": "noah", "do": "turn", "yaw": 105, "at": "w4"},
+        {"who": "noah", "do": "look", "nod": -14, "at": "w4"},
+        {"who": "noah", "do": "face", "face": "scared_real", "at": "w4"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["noah", "mom", "prop:minute"], "size": "wide", "height": "chest", "az": -10}
+      ],
+      "life": [0, 0],
+      "sfx": [["thud", "w2", 0.75], ["ding", "w6", 0.65]]
+    },
+    {
+      "text": "She cried, \"Don't touch me,\" terrified I'd take her last breath.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "not_shown": {"cried": "mom uses upgraded expressive cry_real face"},
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [2.0, -2.0, 105]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "cry_real",
+        "noah": "sob_real"
+      },
+      "props": [
+        {"prop": "clock_01_red", "pos": [-2.2, -3.4, 5.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "pose", "pose": {"larm.swing": 62, "rarm.swing": 62, "head.nod": -12}, "at": "w2", "face": "sob_real"},
+        {"who": "noah", "do": "walk", "to": [3.5, -1.2], "at": "w4"},
+        {"who": "noah", "do": "turn", "yaw": 68, "at": "w6"}
+      ],
+      "shots": [
+        {"at": 0, "on": {"x": -4.0, "y": -3.4, "z": 2.2, "yaw": 0}, "size": "medium", "height": "top", "az": 0},
+        {"at": "w5", "on": ["noah", "mom"], "size": "wide", "height": "chest", "az": 52}
+      ],
+      "life": [0, 0],
+      "sfx": [["rise", "w5", 0.45]]
+    },
+    {
+      "text": "I couldn't let her go, so I grabbed her hand anyway.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [1.2, -5.8, 72]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "scared_real",
+        "noah": "cry_real"
+      },
+      "props": [
+        {"prop": "clock_01_red", "pos": [-2.2, -3.4, 5.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "walk", "to": [-1.2, -5.8], "at": "w2"},
+        {"who": "noah", "do": "turn", "yaw": 18, "at": "w5"},
+        {"who": "noah", "do": "pose", "pose": {"torso.pitch": 28, "larm.swing": 65, "rarm.swing": 65, "larm.raise": -6, "rarm.raise": -6, "head.nod": -24}, "at": "w6", "face": "pain_real"},
+        {"who": "mom", "do": "pose", "pose": {"rarm.swing": 48, "rarm.raise": 16}, "at": "w7"}
+      ],
+      "shots": [
+        {"at": 0, "on": {"x": -1.8, "y": -4.2, "z": 2.4, "yaw": 0}, "size": "wide", "height": "chest", "az": -12, "move": "push", "amount": 0.16}
+      ],
+      "life": [0, 0],
+      "sfx": [["sparkle", "w8", 0.90]]
+    },
+    {
+      "text": "Instead of stealing time, golden light poured straight into her chest.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "not_shown": {"light": "life_orb_gold rises from Noah and Mom's clasped hands and drops straight into Mom's chest as mom_gold_glow lights her up"},
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [-1.2, -5.8, 18]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "pain_real",
+        "noah": "teary_eyes"
+      },
+      "props": [
+        {
+          "prop": "life_orb_gold",
+          "name": "orb",
+          "pos": [-1.6, -4.3, 2.2],
+          "yaw": 0,
+          "path": [[0.0, -1.6, -4.3, 0, 2.2], [0.65, -1.9, -3.9, 0, 4.0], [1.25, -2.2, -3.4, 0, 2.2], [1.7, -2.2, -3.4, 0, 1.4]]
+        },
+        {"prop": "mom_gold_glow", "pos": [-2.2, -3.4, 1.7], "yaw": 0, "fade_in": [1.20, 1.60]},
+        {"prop": "clock_80_gold", "name": "time", "pos": [-2.2, -3.4, 3.6], "yaw": 0, "fade_in": [1.30, 1.80]}
+      ],
+      "do": [
+        {"who": "noah", "do": "pose", "pose": {"torso.pitch": 28, "larm.swing": 65, "rarm.swing": 65, "larm.raise": -6, "rarm.raise": -6, "head.nod": -24}, "at": 0, "face": "teary_eyes"},
+        {"who": "mom", "do": "pose", "pose": {"rarm.swing": 48, "rarm.raise": 16}, "at": 0},
+        {"who": "mom", "do": "face", "face": "shock_real", "at": "w5"},
+        {"who": "mom", "do": "face", "face": "teary_eyes", "at": "w8"}
+      ],
+      "shots": [
+        {"at": 0, "on": {"x": -1.8, "y": -4.2, "z": 2.4, "yaw": 0}, "size": "wide", "height": "chest", "az": -12, "move": "push", "amount": 0.14},
+        {"at": "w5", "on": {"x": -2.2, "y": -3.4, "z": 2.2, "yaw": 0}, "size": "wide", "height": "top", "az": 0, "move": "push", "amount": 0.14}
+      ],
+      "life": [0, 0],
+      "sfx": [["sparkle", 0, 0.95], ["ding", "w5", 0.90]]
+    },
+    {
+      "text": "My hands never stole years.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "not_shown": {"hands": "Noah's real uncanny pitch-black veined forearms and hands"},
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [1.8, -1.6, 38]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "teary_eyes",
+        "noah": "teary_eyes"
+      },
+      "props": [
+        {"prop": "mom_gold_glow", "pos": [-2.2, -3.4, 1.7], "yaw": 0},
+        {"prop": "clock_80_gold", "pos": [-2.2, -3.4, 5.2], "yaw": 0},
+        {"prop": "clock_01_red", "name": "years", "pos": [1.8, -1.6, 6.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "pose", "pose": {"rarm.swing": 52, "rarm.raise": -32, "larm.swing": 38, "larm.raise": -18, "head.nod": -18}, "at": 0, "face": "teary_eyes"},
+        {"who": "noah", "do": "look", "turn": -12, "nod": -20, "at": "w1"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["noah", "prop:years"], "size": "medium", "height": "chest", "az": 10, "move": "push", "amount": 0.14}
+      ],
+      "life": [0, 0],
+      "sfx": [["rise", 0, 0.55]]
+    },
+    {
+      "text": "They gave mine away.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "not_shown": {"gave": "life-transfer clock shows 80 YRS on Mom and 00:01 red on Noah"},
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [1.8, -1.6, 35]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "sob_real",
+        "noah": "sad_soft"
+      },
+      "props": [
+        {"prop": "mom_gold_glow", "pos": [-2.2, -3.4, 1.7], "yaw": 0},
+        {"prop": "clock_80_gold", "pos": [-2.2, -3.4, 5.2], "yaw": 0},
+        {"prop": "clock_01_red", "pos": [1.8, -1.6, 6.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "pose", "pose": {"rarm.swing": 50, "rarm.raise": -30, "larm.swing": 32, "larm.raise": -14, "head.nod": -18}, "at": 0, "face": "sad_soft"},
+        {"who": "noah", "do": "look", "turn": -10, "nod": -22, "at": "w1"}
+      ],
+      "shots": [
+        {"at": 0, "on": "noah", "size": "close", "height": "chest", "az": 12, "move": "push", "amount": 0.14}
+      ],
+      "life": [0, 0],
+      "sfx": []
+    },
+    {
+      "text": "Then mysterious runic patterns suddenly burned into my arms.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "avatars": {"noah": "noah_rune"},
+      "not_shown": {"patterns": "glowing Nordic runic patterns engraved directly into Noah's black forearms via body_emit.png"},
+      "place": {
+        "mom": [-2.2, -3.4, 0],
+        "noah": [1.8, -1.6, 20]
+      },
+      "lying": {"mom": [-2.2, -3.4, 1.55, -90]},
+      "faces": {
+        "mom": "sob_real",
+        "noah": "shock_real"
+      },
+      "props": [
+        {"prop": "mom_gold_glow", "pos": [-2.2, -3.4, 1.7], "yaw": 0},
+        {"prop": "clock_80_gold", "pos": [-2.2, -3.4, 5.2], "yaw": 0},
+        {"prop": "clock_01_red", "name": "clock", "pos": [1.8, -1.6, 6.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "pose", "pose": {"rarm.swing": 56, "rarm.raise": -34, "larm.swing": 52, "larm.raise": -26, "head.nod": -14}, "at": 0, "face": "shock_real"},
+        {"who": "noah", "do": "look", "turn": -8, "nod": -18, "at": "w3"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["noah", "prop:clock"], "size": "medium", "height": "chest", "az": 10, "move": "push", "amount": 0.14},
+        {"at": "w4", "on": "noah", "size": "close", "height": "chest", "az": 6, "move": "push", "amount": 0.16}
+      ],
+      "life": [0, 0],
+      "sfx": [["sparkle", 0, 0.95], ["rise", "w2", 0.75]]
+    },
+    {
+      "text": "Mom opened her eyes crying, just as my clock froze at one second, and started counting up.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "avatars": {"noah": "noah_rune"},
+      "not_shown": {"crying": "mom uses upgraded expressive sob_real face"},
+      "place": {
+        "mom": [2.2, -2.5, 40],
+        "noah": [-3.2, -0.8, -48]
+      },
+      "faces": {
+        "mom": "sob_real",
+        "noah": "teary_eyes"
+      },
+      "props": [
+        {"prop": "clock_80_gold", "pos": [2.2, -2.5, 6.2], "yaw": 0},
+        {"prop": "clock_countup", "name": "clock", "pos": [-3.2, -0.8, 6.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "mom", "do": "pose", "pose": {"larm.swing": 80, "rarm.swing": 80}, "at": 0, "face": "sob_real"},
+        {"who": "noah", "do": "pose", "pose": {"rarm.swing": 48, "rarm.raise": -28, "larm.swing": 28, "head.nod": -12}, "at": "w6", "face": "shock_real"},
+        {"who": "noah", "do": "look", "nod": 24, "at": "w11"}
+      ],
+      "shots": [
+        {"at": 0, "on": "mom", "size": "medium", "height": "chest", "az": -30},
+        {"at": "w6", "on": ["noah", "prop:clock"], "size": "medium", "height": "chest", "az": 14, "move": "push", "amount": 0.16},
+        {"at": "w12", "on": ["noah", "mom", "prop:clock"], "size": "wide", "height": "chest", "az": 24, "move": "push", "amount": 0.12}
+      ],
+      "life": [0, 0],
+      "sfx": [["ding", "w11", 0.90], ["rise", "w13", 0.85]]
+    },
+    {
+      "text": "Like and subscribe for next part.",
+      "set": "quiet_hospital_room",
+      "look": "starry_night",
+      "avatars": {"noah": "noah_rune"},
+      "place": {
+        "mom": [2.2, -2.5, 68],
+        "noah": [-3.2, -0.8, -28]
+      },
+      "faces": {
+        "mom": "sob_real",
+        "noah": "shock_real"
+      },
+      "props": [
+        {"prop": "clock_80_gold", "pos": [2.2, -2.5, 6.2], "yaw": 0},
+        {"prop": "clock_05_up", "pos": [-3.2, -0.8, 6.2], "yaw": 0}
+      ],
+      "do": [
+        {"who": "noah", "do": "pose", "pose": {"rarm.swing": 48, "rarm.raise": -32, "larm.swing": 34, "larm.raise": -16, "head.nod": 10}, "at": 0, "face": "shock_real"}
+      ],
+      "shots": [
+        {"at": 0, "on": ["noah", "prop:clock_05_up"], "size": "close", "height": "chest", "az": 12, "move": "push", "amount": 0.16}
+      ],
+      "life": [0, 0],
+      "sfx": [["ding", 0, 0.70]]
+    }
+  ]
+}

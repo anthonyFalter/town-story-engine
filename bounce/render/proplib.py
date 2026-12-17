@@ -1298,6 +1298,195 @@ def backpack(k):
     k.box((0.32, 0.14, 0.22), (0, 0, 1.62), "#0f172a", rough=0.65, bevel=0.04)
 
 
+def clock_80_white(k):
+    _rank_badge_panel(k, "clock_80_white.png", width=2.8, height=1.02, emit_str=0.95)
+
+
+def clock_76_white(k):
+    _rank_badge_panel(k, "clock_76_white.png", width=2.8, height=1.02, emit_str=0.95)
+
+
+def clock_84_white(k):
+    _rank_badge_panel(k, "clock_84_white.png", width=2.8, height=1.02, emit_str=0.95)
+
+
+def clock_80_red(k):
+    _rank_badge_panel(k, "clock_80_red.png", width=2.8, height=1.02, emit_str=1.05)
+
+
+def clock_01_red(k):
+    _rank_badge_panel(k, "clock_01_red.png", width=2.8, height=1.02, emit_str=1.05)
+
+
+def clock_80_gold(k):
+    _rank_badge_panel(k, "clock_80_gold.png", width=3.0, height=1.10, emit_str=1.10)
+
+
+def clock_00_red(k):
+    _rank_badge_panel(k, "clock_00_red.png", width=2.9, height=1.05, emit_str=1.05)
+
+
+def clock_02_up(k):
+    _rank_badge_panel(k, "clock_02_up.png", width=3.1, height=1.10, emit_str=1.10)
+
+
+def clock_05_up(k):
+    _rank_badge_panel(k, "clock_05_up.png", width=3.1, height=1.10, emit_str=1.10)
+
+
+def clock_countup(k):
+    """Animated live ticking timer: 00:01 (red) -> 00:02 -> 00:03 -> 00:04 -> 00:05 (gold) via frame handler."""
+    seq = [
+        (0, "clock_01_red.png"),
+        (46, "clock_02_up.png"),
+        (68, "clock_03_up.png"),
+        (90, "clock_04_up.png"),
+        (112, "clock_05_up.png"),
+    ]
+    base_dir = os.path.join(ROOT_DIR, "assets", "generated", "rank_badges")
+    imgs = [(fr, bpy.data.images.load(os.path.join(base_dir, fn), check_existing=True)) for fr, fn in seq]
+
+    mat = bpy.data.materials.new(k.name + "_cu_mat")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.05
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = imgs[0][1]
+    tex.extension = "CLIP"
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    nt.links.new(tex.outputs["Alpha"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    if hasattr(mat, "blend_method"):
+        mat.blend_method = "BLEND"
+    try:
+        mat.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    mat["no_haze"] = True
+
+    width, height = 3.1, 1.12
+    hw = width * 0.5
+    bm = bmesh.new()
+    v0 = bm.verts.new((-hw, 0.0, 0.0))
+    v1 = bm.verts.new((hw, 0.0, 0.0))
+    v2 = bm.verts.new((hw, 0.0, height))
+    v3 = bm.verts.new((-hw, 0.0, height))
+    f = bm.faces.new((v0, v1, v2, v3))
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    for loop, uv in zip(f.loops, [(1.0, 0.0), (0.0, 0.0), (0.0, 1.0), (1.0, 1.0)]):
+        loop[uv_layer].uv = uv
+    me = bpy.data.meshes.new(k.name + "_cu_quad")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(k.name + "_cu_panel", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    ob.visible_shadow = False
+
+    def _on_frame(scene, _depsgraph=None):
+        f_cur = scene.frame_current
+        chosen = imgs[0][1]
+        for f_start, im in imgs:
+            if f_cur >= f_start:
+                chosen = im
+        if tex.image != chosen:
+            tex.image = chosen
+
+    bpy.app.handlers.frame_change_pre.append(_on_frame)
+
+
+def vfx_black_hands(k):
+    """Subtle non-glowing dark charcoal mist wisps (no bomb spheres, no neon rings)."""
+    for side in (-1.35, 1.35):
+        for dx, dy, dz, r in [(-0.18, 0.15, 0.18, 0.10), (0.16, -0.10, 0.36, 0.08), (0.02, 0.20, 0.52, 0.07)]:
+            k.sphere(r, (side + dx, 0.40 + dy, 2.25 + dz), "#141418", rough=0.95)
+
+
+def life_orb_gold(k):
+    """Radiant golden life orb that arcs from Noah's hand and drops into Mom's chest."""
+    _apply_glow(k.sphere(0.56, (0, 0, 0), "#fef9c3"), "orb_core", "#fef9c3", 7.2, 0.98)
+    _apply_glow(k.sphere(0.92, (0, 0, 0), "#facc15"), "orb_halo", "#facc15", 3.8, 0.42)
+    _apply_glow(k.torus(1.02, 0.06, (0, 0, 0), "#fde047", rot=(65, 25, 0)), "orb_r1", "#fde047", 4.8, 0.78)
+    lt = bpy.data.lights.new(k.name + "_orbpt", "POINT")
+    lt.energy = 1500.0
+    lt.color = (1.0, 0.85, 0.28)
+    lob = bpy.data.objects.new(k.name + "_orbpt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 0, 0.2)
+
+
+def mom_gold_glow(k):
+    """Warm golden healing glow enveloping Mom on the bed after the life orb enters her chest."""
+    _apply_glow(k.torus(1.9, 0.08, (0, 0, 0.15), "#fde047", rot=(0, 0, 0)), "mg_r1", "#fde047", 4.2, 0.65)
+    _apply_glow(k.torus(2.8, 0.06, (0, 0, 0.25), "#fef08a", rot=(0, 0, 0)), "mg_r2", "#fef08a", 3.8, 0.48)
+    rng = random.Random(909)
+    for _ in range(18):
+        ang = rng.uniform(0, 6.28)
+        rr = rng.uniform(0.6, 2.4)
+        ob = k.sphere(rng.uniform(0.05, 0.11), (math.cos(ang) * rr, math.sin(ang) * rr * 0.7, rng.uniform(0.2, 2.6)), "#fef9c3")
+        _apply_glow(ob, "mg_sp", "#fef08a", 5.5, 0.85)
+    lt = bpy.data.lights.new(k.name + "_mgpt", "POINT")
+    lt.energy = 1800.0
+    lt.color = (1.0, 0.84, 0.32)
+    lt.shadow_soft_size = 1.6
+    lob = bpy.data.objects.new(k.name + "_mgpt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 0, 1.4)
+
+
+def hand_rune(k):
+    """Glowing mystical gold-and-violet rune tattoos etched flush onto all 4 faces of Noah's black forearm."""
+    # R6 arm is 1.0 x 1.0 x 2.0 (z in [-2.0, 0.0]). At grip z=-1.42, local z in [-0.45, +0.45] sits right on the forearm.
+    # Flush offset = 0.514 (just 0.014 studs outside the 0.50 arm skin so it hugs the forearm like a real tattoo).
+    f = 0.514
+    t = 0.022  # paper-thin etched tattoo thickness
+    # Thin glowing wrist & upper-forearm rune band collars hugging the arm
+    for bz, col, mname in ((-0.36, "#f59e0b", "rt_band_g"), (0.34, "#a855f7", "rt_band_v")):
+        for sx in (-f, f):
+            _apply_glow(k.box((t, 1.03, 0.036), (sx, 0.0, bz), col, bevel=0.0), mname, col, 2.2, 0.96)
+        for sy in (-f, f):
+            _apply_glow(k.box((1.03, t, 0.036), (0.0, sy, bz), col, bevel=0.0), mname, col, 2.2, 0.96)
+    # Etched arcane rune glyph (vertical spine + diamond sigil + angled Nordic chevrons) on all 4 forearm faces
+    for face_axis, sign in (("y", 1), ("y", -1), ("x", 1), ("x", -1)):
+        def _bar(u, z, w, h, tilt_deg, col, mname):
+            if face_axis == "y":
+                ob = k.box((w, t, h), (u, sign * f, z), col, rot=(0, tilt_deg, 0), bevel=0.0)
+            else:
+                ob = k.box((t, w, h), (sign * f, u, z), col, rot=(tilt_deg, 0, 0), bevel=0.0)
+            _apply_glow(ob, mname, col, 2.5, 0.98)
+        # Central vertical rune spine
+        _bar(0.0, -0.01, 0.034, 0.62, 0, "#facc15", "rt_gold")
+        # Diamond sigil in middle of forearm
+        _bar(0.0, 0.10, 0.28, 0.032, 42, "#a855f7", "rt_viol")
+        _bar(0.0, 0.10, 0.28, 0.032, -42, "#a855f7", "rt_viol")
+        _bar(0.0, -0.10, 0.28, 0.032, 42, "#f59e0b", "rt_gold2")
+        _bar(0.0, -0.10, 0.28, 0.032, -42, "#f59e0b", "rt_gold2")
+        # Upper & lower arcane chevron strokes (runic branches)
+        _bar(0.11, 0.22, 0.20, 0.028, 32, "#f59e0b", "rt_gold2")
+        _bar(-0.11, 0.22, 0.20, 0.028, -32, "#f59e0b", "rt_gold2")
+        _bar(0.11, -0.24, 0.20, 0.028, -32, "#a855f7", "rt_viol")
+        _bar(-0.11, -0.24, 0.20, 0.028, 32, "#a855f7", "rt_viol")
+        # Tiny glowing rune core dot
+        _bar(0.0, 0.0, 0.06, 0.06, 45, "#fef08a", "rt_core")
+    lt = bpy.data.lights.new(k.name + "_hrpt", "POINT")
+    lt.energy = 65.0
+    lt.color = (0.96, 0.80, 1.0)
+    lob = bpy.data.objects.new(k.name + "_hrpt", lt)
+    bpy.context.scene.collection.objects.link(lob)
+    lob.parent = k.root
+    lob.location = (0, 0.65, 0.0)
+
+
 def badge_f_absorb(k):
     _rank_badge_panel(k, "badge_f_absorb.png", width=3.6, height=1.20, emit_str=1.35)
 
@@ -1942,7 +2131,9 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "vfx_ground_debris vfx_sky_rift "
     "cookie_plate broken_blue_mug grocery_bag bedroom_door_leaf vfx_knock_ripple vfx_dust_motes "
     "vfx_shadow_tendrils vfx_knock_dust "
-    "num_zero num_999 num_1000_gold tag_pain_absorbed ui_limit_reached backpack").split()}
+    "num_zero num_999 num_1000_gold tag_pain_absorbed ui_limit_reached backpack "
+    "clock_80_white clock_76_white clock_84_white clock_80_red clock_01_red clock_80_gold clock_00_red clock_02_up clock_05_up clock_countup vfx_black_hands "
+    "life_orb_gold mom_gold_glow hand_rune").split()}
 
 
 def build(name, parent=None):

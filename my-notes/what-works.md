@@ -36,7 +36,7 @@ Read this file before staging or rendering any new video.
 - No background music; the creator adds their own afterwards.
 - Remind the creator to listen to the audio, since the agent can't hear it.
 
-**Reference clip:** `bounce/clips/black_hands/` (sad / misunderstood: rainy bridge + hospital room, red MC life counter vs white friends' counters, bedside orb transfer, engraved glowing forearm runes, count-up cliffhanger).
+**Reference clip:** `examples/black_hands/plan.json` (and `examples/black_hands/script.txt`) (sad / misunderstood: rainy bridge + hospital room, red MC life counter vs white friends' counters, bedside orb transfer, engraved glowing forearm runes, count-up cliffhanger).
 
 ---
 

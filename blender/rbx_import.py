@@ -48,6 +48,11 @@ def body_material(name, tex_path):
     mat, nt, bsdf = _principled(name, 0.62)
     tex = _tex_node(nt, tex_path)
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    emit_path = tex_path[:-4] + "_emit.png"
+    if os.path.isfile(emit_path):
+        etex = _tex_node(nt, emit_path)
+        nt.links.new(etex.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 3.5
     return mat
 
 

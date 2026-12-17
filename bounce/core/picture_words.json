@@ -119,7 +119,9 @@
    "need": [
     "prop:cookie jar",
     "prop:cookies",
-    "held:cookie"
+    "held:cookie",
+    "held:cookie_plate",
+    "prop:cookie_plate"
    ]
   },
   {
@@ -129,7 +131,9 @@
    ],
    "need": [
     "prop:plates",
-    "set:dining_room"
+    "set:dining_room",
+    "held:cookie_plate",
+    "prop:cookie_plate"
    ]
   },
   {
@@ -203,7 +207,10 @@
     "set:bedroom",
     "set:maze_deadend",
     "set:maze_exit",
-    "prop:door_leaf"
+    "prop:door_leaf",
+    "set:knock_bedroom",
+    "set:knock_hall",
+    "prop:bedroom_door_leaf"
    ]
   },
   {
@@ -341,7 +348,8 @@
    ],
    "need": [
     "set:dining_room",
-    "set:kitchen"
+    "set:kitchen",
+    "set:knock_kitchen"
    ]
   },
   {
@@ -381,7 +389,9 @@
     "set:school_hall",
     "set:school_hall_night",
     "set:maze_hall",
-    "set:maze_deadend"
+    "set:maze_deadend",
+    "set:knock_hall",
+    "set:knock_bedroom"
    ]
   },
   {
@@ -390,7 +400,9 @@
     "room"
    ],
    "need": [
-    "set:bedroom"
+    "set:bedroom",
+    "set:knock_bedroom",
+    "set:knock_driveway"
    ]
   },
   {
@@ -426,7 +438,11 @@
    "need": [
     "set:driveway",
     "set:bedroom",
-    "set:dining_room"
+    "set:dining_room",
+    "set:knock_bedroom",
+    "set:knock_kitchen",
+    "set:knock_hall",
+    "set:knock_driveway"
    ]
   },
   {

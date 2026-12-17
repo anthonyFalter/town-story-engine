@@ -1,0 +1,9 @@
+{
+  "use": "modern suburban kitchen and dining room for snacks and broken mug flashback",
+  "look": "room",
+  "surface": "tile",
+  "ambience": ["amb_house", 34],
+  "stage": [-10.0, -2.0, 10.0, 6.5],
+  "lanes": [],
+  "spots": []
+}

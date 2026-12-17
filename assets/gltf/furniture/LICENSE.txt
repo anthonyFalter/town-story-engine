@@ -1,0 +1,3 @@
+Kenney Furniture Kit (assets/gltf/furniture/*.glb)
+Source: Kenney.nl via github.com/shorepine/kenney
+License: Creative Commons Zero (CC0 1.0 Universal / Public Domain)

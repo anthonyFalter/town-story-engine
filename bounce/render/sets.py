@@ -80,25 +80,34 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
-LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
-    exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
-    bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,
-    haze=dict(color="#f2a37a", start=50.0, scale=140.0, max=0.7),
-    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
-    sun=dict(energy=3.2, elev=14.0, az=-70.0, color="#ffb070", angle=2.5),
-    ambient=dict(color="#b48ad8", strength=0.55),
-    sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
-    clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
-LOOKS["starry_night"] = dict(  # Gelo-style luminous twilight indigo night: rich sky gradient, readable ambient, zero black void
-    exposure=0.22, sat=1.16, contrast=0.06, lift=(0.01, 0.015, 0.03),
-    bloom=0.32, bloom_threshold=1.0, bloom_size=0.55,
-    haze=dict(color="#243866", start=65.0, scale=150.0, max=0.55),
-    dof=((18.0, 0.0), (10.0, 2.5), (5.5, 5.0)),
-    sun=dict(energy=2.4, elev=42.0, az=-35.0, color="#cfe0ff", angle=3.0),
-    ambient=dict(color="#6c86d8", strength=0.82),
-    sky=[(0.0, "#334d8a"), (0.12, "#243a70"), (0.38, "#162652"), (0.75, "#0d1838"), (1.0, "#080f26")],
-    clouds=[(0.5, "#2b427a"), (0.75, "#5c7ab8")],
+LOOKS["dusk"] = dict(          # sunset: crisp warm golden-pink sky, clean Roblox lighting, ZERO bloom washout
+    exposure=0.0, sat=1.08, contrast=0.04, lift=(0.0, 0.0, 0.0),
+    bloom=0.05, bloom_threshold=2.2, bloom_size=0.45,
+    haze=dict(color="#e6b090", start=75.0, scale=180.0, max=0.45),
+    dof=((18.0, 0.0), (10.0, 1.5), (5.5, 3.0)),
+    sun=dict(energy=2.8, elev=22.0, az=-55.0, color="#ffd4a8", angle=2.5),
+    ambient=dict(color="#c4a6d8", strength=0.65),
+    sky=[(0.0, "#ffcf8a"), (0.08, "#ffa570"), (0.25, "#e07088"), (0.58, "#6a52a8"), (1.0, "#2d2a6e")],
+    clouds=[(0.5, "#d99aa8"), (0.75, "#ffdcc0")])
+LOOKS["starry_night"] = dict(  # muted cinematic twilight indigo night: somber, readable, ZERO bloom washout
+    exposure=0.04, sat=0.76, contrast=0.04, lift=(0.0, 0.0, 0.0),
+    bloom=0.04, bloom_threshold=2.4, bloom_size=0.45,
+    haze=dict(color="#2c3a52", start=80.0, scale=180.0, max=0.42),
+    dof=((18.0, 0.0), (10.0, 1.5), (5.5, 3.0)),
+    sun=dict(energy=1.9, elev=44.0, az=-35.0, color="#cdd8e8", angle=3.0),
+    ambient=dict(color="#7a8ba8", strength=0.78),
+    sky=[(0.0, "#3d4e6b"), (0.16, "#2c3b54"), (0.45, "#1d283d"), (0.80, "#121a29"), (1.0, "#0c121e")],
+    clouds=[(0.5, "#334155"), (0.75, "#5c6f8a")],
     night=True)
+LOOKS["sad_overcast"] = dict(  # melancholic muted rainy overcast evening: soft slate-blue sky, low sat, zero glow
+    exposure=0.0, sat=0.72, contrast=0.03, lift=(0.0, 0.0, 0.0),
+    bloom=0.03, bloom_threshold=2.4, bloom_size=0.4,
+    haze=dict(color="#7c8c9e", start=55.0, scale=150.0, max=0.52),
+    dof=((18.0, 0.0), (10.0, 1.5), (5.5, 3.0)),
+    sun=dict(energy=1.6, elev=36.0, az=-45.0, color="#d8e2ee", angle=8.0),
+    ambient=dict(color="#8fa0b8", strength=0.74),
+    sky=[(0.0, "#94a3b8"), (0.18, "#6f8299"), (0.55, "#4b5c73"), (1.0, "#2f3c4f")],
+    clouds=[(0.48, "#64748b"), (0.78, "#9aa8ba")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 LOOKS["dark_fog"] = dict(      # pitch-black fog rolling over town: moody horror contrast + warm practical streetlamps
