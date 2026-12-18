@@ -6,15 +6,24 @@ Read this file before staging or rendering any new video.
 
 **Story and script**
 - Sad or misunderstood stories should feel genuinely sad: grounded stakes, sad faces, rain or overcast moods.
-- The hook opens with "In this town, ..." and then the twist on the main character (e.g. "In this town, black hands steal years with one touch, and I was born with black hands.").
+- **Avoid "In This Town..." trope fatigue on future scripts & Part 2s (unless the user explicitly asks for that exact line):** open *in media res* directly on the highest-tension frame and conflict (e.g. glowing runic arms, `00:01` ticking up), cutting slow `0:00–0:10` backstory. Trigger the inciting incident within the first **3–5 seconds**.
+- **Match visuals to the first spoken line at `0:00` (no off-frame hooks):** whatever the opening sentence names (e.g., cursed black hands, runic arms, timer) must be center-frame immediately at `0:00` with strong visual urgency—never wait until `0:19–0:31` to show your best assets.
+- **Title optimization:** avoid `"In This Town..."` in titles; keep titles under `~60` characters for mobile Shorts, swap vague nouns for high-stakes words (*"Life"* instead of *"Years"*), and tease the twist without spoiling the full climax (e.g. `Born With Hands That Steal Life... Until Tonight (Part 1)`, `My Timer Stopped at 1 Second and Started Counting Up (Part 1)`, `She Begged Me Not to Touch Her (Part 1)`).
 - Anything the narration describes has to be shown clearly on screen. When a new visual appears (like the runes), add a narration line explaining it.
 - End on a cliffhanger instead of resolving everything (no MC dying right away), then "Like and subscribe for next part."
 - Keep the narrator at normal 1.00× speed so captions are easy to read, and don't use em-dashes.
 - Aim for 28–38 seconds.
 
+**Pre-Upload Retention Checklist (from `youtube_shorts_hook_retention_guide.md`):**
+- [ ] Title avoids `"In This Town"` and is `<= 60` characters.
+- [ ] First 3 seconds of audio skip world-building clichés and drop straight into stakes/conflict.
+- [ ] Opening frame (`0:00`) features the strongest visual hook (glow, action, timer, or close-up).
+- [ ] Audio-Visual Sync: whatever the first sentence describes is clearly visible on screen immediately.
+- [ ] Inciting incident happens within the first 3–5 seconds instead of after 10+ seconds of backstory.
+
 **Look and environments**
+- **NEVER use overly vibrant, oversaturated, or neon-glow color themes** (the user hates overly vibrant/neon looks, especially for sad or grounded stories). Keep colours natural, grounded, or muted (`LOOKS["sad_overcast"]`, muted `starry_night`), with low bloom (`0.03–0.04`) and zero washed-out neon glare.
 - No reused school corridors or boulder-throwing monsters. Use fresh, textured sets with sky and landmarks visible (e.g. `rainy_bridge`, `quiet_hospital_room` with real CC0 Kenney furniture).
-- Keep colours muted for sad stories (`LOOKS["sad_overcast"]`, muted `starry_night`), with no neon glow or washed-out bloom.
 - Only use free-for-commercial-use (CC0) assets such as Kenney or KayKit. Never Quaternius.
 
 **Characters and props**

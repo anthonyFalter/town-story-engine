@@ -44,8 +44,11 @@ python new_character.py ...                          make a character (see CHARA
 
 ## Rules for every video (the house style)
 
-Full rules: **bounce/STORY_PIPELINE.md** and **my-notes/what-works.md**. Read both before staging a video. The main ones:
+**MANDATORY FIRST STEP:** Before writing any script, staging a plan, or rendering, ALWAYS read **`my-notes/what-works.md`** (especially the **Latest Session Preferences** section at the top) and **`bounce/STORY_PIPELINE.md`**. Do not wait for the user to remind you. Key non-negotiables:
 
+- **No overly vibrant / neon color themes:** keep colors natural, grounded, or muted (`sad_overcast`, muted `starry_night`, low bloom). Never wash out scenes with overly vibrant neon colors.
+- **High-retention hooks (*in media res* + 0:00 sync):** skip slow `"In this town..."` backstory unless the user explicitly asks for it. Start directly on the highest-tension visual & conflict within the first 3–5s, and put whatever the first line names center-frame at `0:00`. Keep titles `<= 60` chars without `"In This Town"`.
+- **Non-Quaternius CC0 only:** never source from Quaternius; use Kenney, KayKit, or custom Blender assets. Paint limb curses (`body.png`) and glowing tattoos (`body_emit.png`) directly onto the skin texture—no floating orbs or detached wireframes.
 - **Hook:** the rule is visible and something big moves in the first second.
 - **Places:** every line plays in the place it names; backgrounds have extras (`life`); no shot over 2.5-3 s.
 - **The picture shows what the line says:** every object, place and action a line names is on screen. `check`
